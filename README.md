@@ -4,6 +4,7 @@
 [![Package manager: uv](https://img.shields.io/badge/package%20manager-uv-green)](https://docs.astral.sh/uv/)
 [![Unity](https://img.shields.io/badge/Unity-2022.3.5f1-black)](https://unity.com/releases/editor/whats-new/2022.3.5)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-lightgrey.svg)](LICENSE)
+[![Data DOI](https://img.shields.io/badge/data%20DOI-10.4121%2F586a7127--0616--41da--9074--1476b764e587-blue)](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587)
 
 This repository contains the virtual reality (VR) environment and the analysis code of the study
 
@@ -47,7 +48,7 @@ If you use the code, the VR environment or the data, please cite the paper:
 }
 ```
 
-The DOI will be added here once the paper is published.
+The DOI of the paper will be added here once it is published. The dataset can be cited with its DOI: [10.4121/586a7127-0616-41da-9074-1476b764e587](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587).
 
 ## The study at a glance
 
@@ -158,9 +159,9 @@ eHMIs should therefore be evaluated with a clear vehicle movement and in situati
 
 ## Data
 
-The anonymised participant data, the questionnaires, the information given to participants and a copy of the code are available at:
+The anonymised participant data, the questionnaires, the information given to participants and a copy of the code are available on 4TU.ResearchData:
 
-**[Dropbox: multiped study materials](https://www.dropbox.com/scl/fo/4pphss4roc9stcue0904o/AN76AaVvkSZHDkR4rW9_xvs?rlkey=sfnc6k4neajka793zxlw845wx)**
+**4TU.ResearchData: [https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587)**
 
 The download contains:
 
@@ -196,7 +197,7 @@ uv sync --frozen
 
 `uv sync` creates `.venv` in the project folder and installs the exact versions in `uv.lock`.
 
-**3. Download the data** from the [Dropbox link](#data) and note where you saved it.
+**3. Download the data** from [4TU.ResearchData](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587) and note where you saved it.
 
 **4. Create a `config` file.** Copy `default.config` to a file called `config` in the repository folder and set the paths to the data:
 
