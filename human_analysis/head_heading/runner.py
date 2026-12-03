@@ -64,7 +64,8 @@ def run_head_heading_analysis(
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     logger.info(
-        f'Head-heading event analysis: {CACHE_VERSION}; two-sided paired pointwise t-test threshold p<{HEAD_HEADING_POINTWISE_P_THRESHOLD:.3f}.'
+        "Head-heading event analysis: {}; two-sided paired pointwise t-test threshold p<{:.3f}.",
+        CACHE_VERSION, HEAD_HEADING_POINTWISE_P_THRESHOLD
     )
     mapping_df = mapping.copy() if isinstance(mapping, pd.DataFrame) else pd.read_csv(mapping)
     mapping_df = mapping_df[mapping_df["video_id"].astype(str).str.fullmatch(r"video_\d+")].copy()
@@ -107,7 +108,7 @@ def run_head_heading_analysis(
     )
 
     if cache_ready:
-        logger.info(f'Reusing participant-level head-heading results from: {output}')
+        logger.info("Reusing participant-level head-heading results from: {}", output)
         features = pd.read_csv(paths["features"])
         contrasts = pd.read_csv(paths["contrasts"])
         simple = pd.read_csv(paths["simple"])
@@ -121,7 +122,7 @@ def run_head_heading_analysis(
         quality = pd.read_csv(paths["quality"])
     else:
         reason = "force=True" if force else "cache missing or inputs/code changed"
-        logger.info(f'Computing participant-level head-heading analysis ({reason}).')
+        logger.info("Computing participant-level head-heading analysis ({}).", reason)
         feature_records: list[dict[str, object]] = []
         curve_records: list[dict[str, object]] = []
         for index, matrix_path in enumerate(matrix_paths, 1):
@@ -129,7 +130,7 @@ def run_head_heading_analysis(
             video_id = f"video_{video_number}"
             if video_id not in mapping_indexed.index:
                 raise ValueError(f"No mapping row for {video_id}")
-            logger.info(f'Head-heading features: [{index:02d}/40] {video_id}')
+            logger.info("Head-heading features: [{:02d}/40] {}", index, video_id)
             feature_records.extend(trial_features(matrix_path, mapping_indexed.loc[video_id], curve_records))
 
         features = pd.DataFrame(feature_records).sort_values(["participant", "video_id"])
@@ -194,7 +195,7 @@ def run_head_heading_analysis(
             ("quality", quality),
         ):
             frame.to_csv(paths[key], index=False)
-            logger.info(f'Saved head-heading CSV: {paths[key]}')
+            logger.info("Saved head-heading CSV: {}", paths[key])
         pd.DataFrame(
             {"signature_json": [json.dumps(signature, sort_keys=True)]}
         ).to_csv(paths["manifest"], index=False)
@@ -213,7 +214,7 @@ def run_head_heading_analysis(
         for legacy_path in legacy_files:
             destination = figure_root / legacy_path.name
             legacy_path.replace(destination)
-            logger.info(f"Moved legacy head-heading figure to: {destination}")
+            logger.info("Moved legacy head-heading figure to: {}", destination)
         legacy_directories = sorted(
             [path for path in legacy_figure_dir.rglob("*") if path.is_dir()],
             key=lambda path: len(path.parts),
@@ -222,7 +223,7 @@ def run_head_heading_analysis(
         for directory in legacy_directories:
             directory.rmdir()
         legacy_figure_dir.rmdir()
-        logger.info(f"Removed legacy head-heading figure directory: {legacy_figure_dir}")
+        logger.info("Removed legacy head-heading figure directory: {}", legacy_figure_dir)
 
     if figure_saver is not None:
         figure_saver(

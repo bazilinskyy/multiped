@@ -81,13 +81,13 @@ class RunnerMixin:
         # Log the start of the end to end pipeline for traceability.
         logger.info("Starting advanced statistics pipeline")
         logger.info(
-            "Advanced statistics specification: "
-            f"{ADVANCED_STATS_SPECIFICATION}"
+            "Advanced statistics specification: {}",
+            ADVANCED_STATS_SPECIFICATION
         )
         logger.info(
-            "Common event-aligned trigger window: "
-            f"{self.common_window_pre_s:.2f} s before participant passage to "
-            f"{self.common_window_post_s:.2f} s after passage."
+            "Common event-aligned trigger window: {:.2f} s before participant passage to {:.2f} s after "
+            "passage.",
+            self.common_window_pre_s, self.common_window_post_s
         )
         # Step 1: derive participant by video trigger features.
         feature_df = self.build_trigger_feature_table(threshold=trigger_threshold)
@@ -99,8 +99,8 @@ class RunnerMixin:
         # Generate and verify the primary manuscript figure before model fitting
         # so it remains available even if a later statistical model fails.
         logger.info(
-            "Generating perceived_unsafety_common_window_full_factorial in "
-            f"'{self.output_dir}' and '{self.fig_dir}'."
+            "Generating perceived_unsafety_common_window_full_factorial in '{}' and '{}'.",
+            self.output_dir, self.fig_dir
         )
         common_window_figure_summary = (
             self.create_common_window_figure_with_uncertainty(enriched_trial_df)

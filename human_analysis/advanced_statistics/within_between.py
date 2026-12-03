@@ -77,7 +77,7 @@ class WithinBetweenMixin:
             current["crossing_risk"] = pd.to_numeric(current["crossing_risk"], errors="coerce")
             current = current.dropna(subset=needed + [q_col])
             if current.empty:
-                logger.warning(f"Skipping within/between model for {q_col}: no valid rows")
+                logger.warning("Skipping within/between model for {}: no valid rows", q_col)
                 continue
         # Decompose the rating into between participant and within participant components.
             current["between_score"] = current.groupby("participant")[q_col].transform("mean")
@@ -106,8 +106,9 @@ class WithinBetweenMixin:
             results.append(coef_df)
 
             logger.info(
-                f"Within/between model for {q_col} fitted with {model_name}.\n"
-                f"{coef_df[['pretty_term', 'estimate', 'ci_lower', 'ci_upper', 'p_value']].to_string(index=False)}"
+                "Within/between model for {} fitted with {}.\n{}",
+                q_col, model_name,
+                coef_df[['pretty_term', 'estimate', 'ci_lower', 'ci_upper', 'p_value']].to_string(index=False)
             )
 
         # Fail loudly when none of the requested models produce a usable fit.

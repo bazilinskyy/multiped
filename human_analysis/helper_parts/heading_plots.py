@@ -343,7 +343,8 @@ class HeadingPlotMixin:
 
         if len(dist_values) != 5:
             logger.warning(
-                f"Expected 5 distinct inter-pedestrian distances in metres, found {len(dist_values)}: {dist_values}"
+                "Expected 5 distinct inter-pedestrian distances in metres, found {}: {}",
+                len(dist_values), dist_values
             )
         # G10 colours mapped by case_key so the same case shares colour across all figures
         colors = px.colors.qualitative.G10
@@ -396,7 +397,7 @@ class HeadingPlotMixin:
                     yaw_path = os.path.join(yaw_files_dir, f"yaw_values_{video_id}.txt")
 
                     if not os.path.exists(yaw_path):
-                        logger.warning(f"Warning: {yaw_path} not found, skipping this video.")
+                        logger.warning("Warning: {} not found, skipping this video.", yaw_path)
                         continue
                     yaws_rad = np.loadtxt(yaw_path)
                     yaws_rad = np.atleast_1d(yaws_rad)
@@ -415,7 +416,7 @@ class HeadingPlotMixin:
                     all_yaws_deg.append(yaws_deg)
 
                 if not all_yaws_deg:
-                    logger.error(f"Warning: no yaw samples for condition '{cond_label}'.")
+                    logger.error("Warning: no yaw samples for condition '{}'.", cond_label)
 
                     continue
                 all_yaws_deg = np.concatenate(all_yaws_deg)
@@ -515,9 +516,9 @@ class HeadingPlotMixin:
 
         metrics_cam1_df = pd.DataFrame(metrics_cam1)
         if not metrics_cam0_df.empty:
-            logger.info(f"Camera 0 metrics:\n{metrics_cam0_df.to_string(index=False)}")
+            logger.info("Camera 0 metrics:\n{}", metrics_cam0_df.to_string(index=False))
         if not metrics_cam1_df.empty:
-            logger.info(f"Camera 1 metrics:\n{metrics_cam1_df.to_string(index=False)}")
+            logger.info("Camera 1 metrics:\n{}", metrics_cam1_df.to_string(index=False))
 
         def finalize_figure(fig):
             if fig is None:
@@ -675,7 +676,7 @@ class HeadingPlotMixin:
         # Log metrics for the 10 camera×distPed plots
         metrics_grid_df = pd.DataFrame(metrics_grid)
         if not metrics_grid_df.empty:
-            logger.info(f"Grid (camera × distance in metres) metrics:\n{metrics_grid_df.to_string(index=False)}")
+            logger.info("Grid (camera × distance in metres) metrics:\n{}", metrics_grid_df.to_string(index=False))
 
         # Common layout for the grid figure
         fig_grid.update_layout(

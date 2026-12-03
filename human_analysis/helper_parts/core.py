@@ -181,5 +181,5 @@ class CoreMixin:
                                       beta=common.get_configs('beta'))            # beta value
             return [filter_kp(value) for value in signal]
         else:
-            logger.error(f"Specified filter {type_flter} not implemented.")
+            logger.error("Specified filter {} not implemented.", type_flter)
             return -1

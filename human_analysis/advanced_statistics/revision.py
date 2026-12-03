@@ -331,11 +331,10 @@ class RevisionAnalysesMixin:
         comparison["majority_share"] = majority_share
         self._save_table(comparison, "common_window_trial_level_vs_primary_contrasts.csv")
         logger.info(
-            "Trial-level sensitivity: fractional logit max |difference| = "
-            f"{comparison['fractional_max_abs_difference_pp'].max():.2e} pp; "
-            "majority-binary Holm decisions agreed for "
-            f"{int(comparison['majority_binary_same_holm_decision_at_0_05'].sum())}/"
-            f"{len(comparison)} contrasts."
+            "Trial-level sensitivity: fractional logit max |difference| = {:.2e} pp; majority-binary Holm "
+            "decisions agreed for {}/{} contrasts.",
+            comparison['fractional_max_abs_difference_pp'].max(),
+            int(comparison['majority_binary_same_holm_decision_at_0_05'].sum()), len(comparison)
         )
         return {
             "comparison": comparison,
@@ -735,7 +734,7 @@ class RevisionAnalysesMixin:
                     )
             table = pd.concat([table, pd.DataFrame.from_records(logged_rows)], ignore_index=True)
         except (KeyError, FileNotFoundError) as exc:
-            logger.warning(f"Raw mapping file not available for timing comparison: {exc}")
+            logger.warning("Raw mapping file not available for timing comparison: {}", exc)
         self._save_table(table, "vehicle_event_timing_summary.csv")
         return table
 

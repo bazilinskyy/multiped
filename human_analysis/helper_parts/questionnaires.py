@@ -56,17 +56,17 @@ class QuestionnaireMixin:
 
         for column in columns:
             if column not in df.columns:
-                logger.error(f"Column not found: {column}")
+                logger.error("Column not found: {}", column)
                 continue
 
-            logger.info(f"Distribution for: '{column}'")
+            logger.info("Distribution for: '{}'", column)
             # Drop missing
             data = df[column].dropna().astype(str).str.strip()
             value_counts = data.value_counts()
 
             # Print counts
             for value, count in value_counts.items():
-                logger.info(f"{value}: {count}")
+                logger.info("{}: {}", value, count)
 
             # Create pie chart
             fig = go.Figure(data=[
@@ -93,7 +93,7 @@ class QuestionnaireMixin:
 
         for column_name in column_names:
             if column_name not in df.columns:
-                logger.warning(f"Column not found: {column_name}")
+                logger.warning("Column not found: {}", column_name)
                 continue
 
             # Try numeric conversion
@@ -104,7 +104,7 @@ class QuestionnaireMixin:
             df_clean = df.dropna(subset=[column_name]).copy()
 
             if df_clean.empty:
-                logger.warning(f"No valid data in column: {column_name}")
+                logger.warning("No valid data in column: {}", column_name)
                 continue
 
             if is_numeric:
@@ -126,7 +126,7 @@ class QuestionnaireMixin:
 
                 mean_val = df_clean[column_name].mean()
                 std_val = df_clean[column_name].std()
-                logger.info(f"{column_name} - Mean: {mean_val:.2f}, Std Dev: {std_val:.2f}")
+                logger.info("{} - Mean: {:.2f}, Std Dev: {:.2f}", column_name, mean_val, std_val)
 
                 value_counts = df_clean[column_name].round().value_counts().sort_index()
                 labels = [f"{int(v)}" for v in value_counts.index]
@@ -137,7 +137,7 @@ class QuestionnaireMixin:
                 value_counts = df_clean[column_name].value_counts()
                 labels = value_counts.index.tolist()
                 values = value_counts.values.tolist()
-                logger.info(f"{column_name} - Response counts: {dict(zip(labels, values))}")
+                logger.info("{} - Response counts: {}", column_name, dict(zip(labels, values)))
 
             # Plotting
             fig = go.Figure(data=[

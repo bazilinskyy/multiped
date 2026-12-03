@@ -60,7 +60,7 @@ class MixedModelMixin:
     def _run_mixed_effects_model(self, trial_df, outcome, out_dir=None):
         """Fit categorical-distance models, attempting participant random slopes first."""
         if smf is None:
-            logger.warning(f"statsmodels is not available; skipping mixed model for {outcome}")
+            logger.warning("statsmodels is not available; skipping mixed model for {}", outcome)
             return None, None
 
         save_dir = out_dir or self.output_folder
@@ -75,7 +75,7 @@ class MixedModelMixin:
                 "analysis_version" in cached.columns
                 and cached["analysis_version"].eq(analysis_version).all()
             ):
-                logger.info(f"Reused cached improved mixed model for {outcome}.")
+                logger.info("Reused cached improved mixed model for {}.", outcome)
                 return None, cached
 
         model_df = trial_df.copy()
@@ -85,7 +85,7 @@ class MixedModelMixin:
             needed.append("trial_number")
         model_df = model_df.dropna(subset=needed)
         if model_df.empty:
-            logger.warning(f"No data available for mixed model outcome {outcome}")
+            logger.warning("No data available for mixed model outcome {}", outcome)
             return None, None
 
         model_df["distPed_centered"] = model_df["distPed_m"] - 6.0
@@ -160,7 +160,7 @@ class MixedModelMixin:
                     outcome,
                 )
             except Exception as exc:
-                logger.error(f"All improved models failed for {outcome}: {exc}")
+                logger.error("All improved models failed for {}: {}", outcome, exc)
                 return None, None
 
         coef_df = pd.DataFrame({
@@ -184,8 +184,8 @@ class MixedModelMixin:
             axis=1,
         )
 
-        logger.info(f"\n=== Mixed model: {outcome} ===")
-        logger.info(f"Formula: {formula}")
+        logger.info("\n=== Mixed model: {} ===", outcome)
+        logger.info("Formula: {}", formula)
         logger.info(
             "{}",
             coef_df[["predictor", "estimate", "ci_lower", "ci_upper", "p_value"]].to_string(index=False),

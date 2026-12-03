@@ -312,10 +312,10 @@ class SensitivityMixin:
         condition_sensitivity_df.to_csv(condition_path, index=False)
         robustness_df.to_csv(robustness_path, index=False)
 
-        logger.info(f"Saved threshold sensitivity summary to: {summary_path}")
-        logger.info(f"Saved threshold sensitivity model terms to: {model_path}")
-        logger.info(f"Saved threshold sensitivity condition means to: {condition_path}")
-        logger.info(f"Saved threshold sensitivity robustness checks to: {robustness_path}")
+        logger.info("Saved threshold sensitivity summary to: {}", summary_path)
+        logger.info("Saved threshold sensitivity model terms to: {}", model_path)
+        logger.info("Saved threshold sensitivity condition means to: {}", condition_path)
+        logger.info("Saved threshold sensitivity robustness checks to: {}", robustness_path)
 
         return {
             "summary": summary_df,

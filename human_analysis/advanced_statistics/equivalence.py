@@ -258,9 +258,9 @@ class EquivalenceMixin:
                 "camera": np.nan,
             })
             logger.info(
-                f"Overall TOST for {outcome}: mean diff = {tost.mean_diff:.3f}, "
-                f"90% CI [{tost.ci90_low:.3f}, {tost.ci90_high:.3f}], p_tost = {tost.p_tost:.4g}, "
-                f"equivalent = {tost.equivalent}"
+                "Overall TOST for {}: mean diff = {:.3f}, 90% CI [{:.3f}, {:.3f}], p_tost = {:.4g}, equivalent "
+                "= {}",
+                outcome, tost.mean_diff, tost.ci90_low, tost.ci90_high, tost.p_tost, tost.equivalent
             )
 
         ctx_cols = ["yielding", "eHMIOn", "camera"]
@@ -292,9 +292,9 @@ class EquivalenceMixin:
                 "camera": int(ctx[2]),
             })
             logger.info(
-                f"Context {label} TOST for {outcome}: mean diff = {tost.mean_diff:.3f}, "
-                f"90% CI [{tost.ci90_low:.3f}, {tost.ci90_high:.3f}], p_tost = {tost.p_tost:.4g}, "
-                f"equivalent = {tost.equivalent}"
+                "Context {} TOST for {}: mean diff = {:.3f}, 90% CI [{:.3f}, {:.3f}], p_tost = {:.4g}, "
+                "equivalent = {}",
+                label, outcome, tost.mean_diff, tost.ci90_low, tost.ci90_high, tost.p_tost, tost.equivalent
             )
 
         results_df = pd.DataFrame(result_records)
@@ -463,5 +463,5 @@ class EquivalenceMixin:
             save_final=True,
             open_browser=True,
         )
-        logger.info(f"Saved figure set for: equivalence_near_vs_far_{outcome}")
+        logger.info("Saved figure set for: equivalence_near_vs_far_{}", outcome)
         return results_df

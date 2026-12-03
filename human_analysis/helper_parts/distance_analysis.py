@@ -582,16 +582,16 @@ class DistanceAnalysisMixin:
         yd_risk = by_cond["mean_crossing_risk"].values
         slope_risk, intercept_risk = np.polyfit(xd, yd_risk, 1)
         logger.info(
-            "Overall perceived crossing risk vs distance: "
-            f"slope = {slope_risk:.4f} (risk units per 1 m)"
+            "Overall perceived crossing risk vs distance: slope = {:.4f} (risk units per 1 m)",
+            slope_risk
         )
 
         for q_label, col in [("Q1", "Q1_mean"), ("Q2", "Q2_mean"), ("Q3", "Q3_mean")]:
             y = by_cond[col].values
             slope_q, intercept_q = np.polyfit(xd, y, 1)
             logger.info(
-                f"Overall {q_label} vs distance: "
-                f"slope = {slope_q:.4f} ({q_label} units per 1 m)"
+                "Overall {} vs distance: slope = {:.4f} ({} units per 1 m)",
+                q_label, slope_q, q_label
             )
 
         # ============================

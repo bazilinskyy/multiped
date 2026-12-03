@@ -194,7 +194,7 @@ class FeatureModelMixin:
         if save:
             out_csv = os.path.join(self.output_dir, "trial_level_enriched_with_trigger_features.csv")
             enriched.to_csv(out_csv, index=False)
-            logger.info(f"Saved enriched trial table: {out_csv}")
+            logger.info("Saved enriched trial table: {}", out_csv)
 
         return enriched
 
@@ -237,7 +237,7 @@ class FeatureModelMixin:
                 subset=["participant", outcome, "yielding", "eHMIOn", "camera", "distPed_m"]
             )
             if current.empty:
-                logger.warning(f"Skipping feature model for {outcome}: no valid rows")
+                logger.warning("Skipping feature model for {}: no valid rows", outcome)
                 continue
             # Aggregate the current feature over distance and scenario context for plotting.
             summary = (
@@ -276,8 +276,9 @@ class FeatureModelMixin:
             )
             all_coef_frames.append(coef_df)
             logger.info(
-                f"Feature model for {outcome} fitted with {model_name}.\n"
-                f"{coef_df[['pretty_term', 'estimate', 'ci_lower', 'ci_upper', 'p_value']].to_string(index=False)}"
+                "Feature model for {} fitted with {}.\n{}",
+                outcome, model_name,
+                coef_df[['pretty_term', 'estimate', 'ci_lower', 'ci_upper', 'p_value']].to_string(index=False)
             )
         # Write and visualise descriptive feature summaries when any are available.
         if outcome_summary_frames:
@@ -327,19 +328,19 @@ class FeatureModelMixin:
                 overall_min = float(feat_trials[feat].min())
                 overall_max = float(feat_trials[feat].max())
                 logger.info(
-                    f"{feature_name} profile summary: n={len(feat_trials)} trials, "
-                    f"{feat_trials['participant'].nunique()} participants, "
-                    f"distances={[int(d) if float(d).is_integer() else float(d) for d in distances]}, "
-                    f"mean={overall_mean:.3f}, sd={overall_sd:.3f}, "
-                    f"min={overall_min:.3f}, max={overall_max:.3f}"
+                    "{} profile summary: n={} trials, {} participants, distances={}, mean={:.3f}, sd={:.3f}, "
+                    "min={:.3f}, max={:.3f}",
+                    feature_name, len(feat_trials), feat_trials['participant'].nunique(),
+                    [int(d) if float(d).is_integer() else float(d) for d in distances], overall_mean, overall_sd,
+                    overall_min, overall_max
                 )
 
                 nearest_mean = float(feat_summary.loc[feat_summary["distPed_m"] == near_dist, feat].mean())
                 farthest_mean = float(feat_summary.loc[feat_summary["distPed_m"] == far_dist, feat].mean())
                 logger.info(
-                    f"{feature_name} distance contrast: nearest {near_dist:.1f} m "
-                    f"mean={nearest_mean:.3f}, farthest {far_dist:.1f} m "
-                    f"mean={farthest_mean:.3f}, far minus near={farthest_mean - nearest_mean:.3f}"
+                    "{} distance contrast: nearest {:.1f} m mean={:.3f}, farthest {:.1f} m mean={:.3f}, far "
+                    "minus near={:.3f}",
+                    feature_name, near_dist, nearest_mean, far_dist, farthest_mean, farthest_mean - nearest_mean
                 )
 
                 scenario_changes = []
@@ -369,9 +370,10 @@ class FeatureModelMixin:
                         else "Avatar first / participant second"
                     )
                     logger.info(
-                        f"{feature_name} strongest profile change: {yielding_txt}, "
-                        f"{ehmi_txt}, {order_txt} changed by {strongest['delta']:.3f} "
-                        f"from {strongest['start']:.3f} to {strongest['end']:.3f} across distance"
+                        "{} strongest profile change: {}, {}, {} changed by {:.3f} from {:.3f} to {:.3f} "
+                        "across distance",
+                        feature_name, yielding_txt, ehmi_txt, order_txt, strongest['delta'], strongest['start'],
+                        strongest['end']
                     )
 
                 yielding_means = feat_summary.groupby("yielding", as_index=False)[feat].mean()
@@ -379,9 +381,9 @@ class FeatureModelMixin:
                     not_yielding_mean = float(yielding_means.loc[yielding_means["yielding"] == 0, feat].iloc[0])
                     yielding_mean = float(yielding_means.loc[yielding_means["yielding"] == 1, feat].iloc[0])
                     logger.info(
-                        f"{feature_name} yielding contrast: yielding mean={yielding_mean:.3f}, "
-                        f"not yielding mean={not_yielding_mean:.3f}, "
-                        f"difference={yielding_mean - not_yielding_mean:.3f}"
+                        "{} yielding contrast: yielding mean={:.3f}, not yielding mean={:.3f}, "
+                        "difference={:.3f}",
+                        feature_name, yielding_mean, not_yielding_mean, yielding_mean - not_yielding_mean
                     )
         # Build a faceted profile plot so each panel only contains two lines.
             feature_order = [

@@ -153,16 +153,16 @@ class TriggerDataMixin:
                 elif cam == 1:
                     cutoff = info["p2"]
                 else:
-                    logger.warning(f"⚠️ camera not 0/1 for {video_id}; using full data (no cutoff).")
+                    logger.warning("⚠️ camera not 0/1 for {}; using full data (no cutoff).", video_id)
 
             try:
                 df = pd.read_csv(file_path)
             except Exception as e:
-                logger.error(f"⚠️ Error reading {file_path}: {e}")
+                logger.error("⚠️ Error reading {}: {}", file_path, e)
                 continue
 
             if "Timestamp" not in df.columns:
-                logger.warning(f"⚠️ 'Timestamp' column missing in {file_path}; using full data.")
+                logger.warning("⚠️ 'Timestamp' column missing in {}; using full data.", file_path)
                 ts_filtered = df
             else:
                 # Coerce Timestamp to numeric seconds, drop rows with invalid timestamps
@@ -179,7 +179,7 @@ class TriggerDataMixin:
 
             # If nothing remains after filtering, skip
             if ts_filtered.empty:
-                logger.warning(f"⚠️ No rows after time filtering for {file_path}; skipping.")
+                logger.warning("⚠️ No rows after time filtering for {}; skipping.", file_path)
                 continue
 
             # Drop Timestamp before aggregating values
@@ -197,7 +197,7 @@ class TriggerDataMixin:
                     pressed_states.append(1.0 if any(x > trigger_threshold for x in nums) else 0.0)
 
             if not pressed_states:
-                logger.warning(f"⚠️ No analysable trigger bins found (after cutoff) in {file_path}; skipping.")
+                logger.warning("⚠️ No analysable trigger bins found (after cutoff) in {}; skipping.", file_path)
             else:
                 vals = np.array(pressed_states, dtype=float)
                 raw_vals = np.array(raw_values, dtype=float) if raw_values else np.array([], dtype=float)
@@ -249,7 +249,7 @@ class TriggerDataMixin:
         # ---- Save trigger_summary.csv ----
         trigger_summary_path = os.path.join(folder_path, "trigger_summary.csv")
         trigger_summary_df.to_csv(trigger_summary_path, index=False)
-        logger.info(f"Saved trigger summary (unsafe proportion + SD) to: {trigger_summary_path}")
+        logger.info("Saved trigger summary (unsafe proportion + SD) to: {}", trigger_summary_path)
 
         # ---- Build pairwise relation matrix ----
         labels = list(averages.keys())
@@ -319,7 +319,7 @@ class TriggerDataMixin:
         # Optional: also save the pairwise relation matrix
         relation_path = os.path.join(folder_path, "trigger_relation_matrix.csv")
         relation_df.to_csv(relation_path)
-        logger.info(f"Saved trigger relation matrix to: {relation_path}")
+        logger.info("Saved trigger relation matrix to: {}", relation_path)
 
         return averages, relation_df, fig
 
@@ -559,7 +559,7 @@ class TriggerDataMixin:
             cond_path = os.path.join(output_dir, "condition_level_trigger_Q123.csv")
             trial_df.to_csv(trial_path, index=False)
             condition_df.to_csv(cond_path, index=False)
-            logger.info(f"Saved trial-level trigger + Q1/Q2/Q3 data to: {trial_path}")
-            logger.info(f"Saved condition-level trigger + Q1/Q2/Q3 data to: {cond_path}")
+            logger.info("Saved trial-level trigger + Q1/Q2/Q3 data to: {}", trial_path)
+            logger.info("Saved condition-level trigger + Q1/Q2/Q3 data to: {}", cond_path)
 
         return trial_df, condition_df

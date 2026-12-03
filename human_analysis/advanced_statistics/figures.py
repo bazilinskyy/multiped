@@ -175,8 +175,8 @@ class CommonWindowFigureMixin:
                     f"locations and formats: {missing_paths}"
                 )
             logger.info(
-                "Verified common-window figure in output and figures directories: "
-                f"{required_paths}"
+                "Verified common-window figure in output and figures directories: {}",
+                required_paths
             )
         return summary
 
@@ -246,8 +246,9 @@ class CommonWindowFigureMixin:
             )
             current["expected_bins_common_window"] = expected_bins
             logger.warning(
-                "Derived expected_bins_common_window from the configured "
-                f"half-open window and bin interval: {expected_bins} bins."
+                "Derived expected_bins_common_window from the configured half-open window and bin interval: {} "
+                "bins.",
+                expected_bins
             )
         required = [
             "participant",

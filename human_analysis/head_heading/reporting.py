@@ -32,9 +32,9 @@ def _log_results(
     logger.info('\n=== Participant-level horizontal head-heading analysis ===')
     quality_map = quality.set_index("measure")["value"]
     logger.info(
-        f"Records: {int(quality_map['trials']):,} participant-trials; "
-        f"participants: {int(quality_map['participants'])}; "
-        f"mean valid samples: {100.0 * float(quality_map['mean_valid_fraction']):.2f}%."
+        "Records: {:,} participant-trials; participants: {}; mean valid samples: {:.2f}%.",
+        int(quality_map['trials']), int(quality_map['participants']),
+        100.0 * float(quality_map['mean_valid_fraction'])
     )
 
     minimum_cells = (
@@ -63,8 +63,8 @@ def _log_results(
         float_format=lambda value: f"{value:.2f}",
     )
     logger.info(
-        "Minimum leftward heading before participant passage "
-        f"(participant-marginal degrees; 95% CI):\n{minimum_table}"
+        "Minimum leftward heading before participant passage (participant-marginal degrees; 95% CI):\n{}",
+        minimum_table
     )
     minimum = contrasts[contrasts["metric"].eq("minimum_heading_deg")].set_index("contrast")
     minimum_main = minimum.loc[
@@ -74,9 +74,8 @@ def _log_results(
         holm_p = float(row["p_holm_within_metric"])
         verdict = "supported" if holm_p < 0.05 else "not supported"
         logger.info(
-            f"Minimum-heading contrast {contrast_name}: {row['estimate']:.2f} deg, "
-            f"95% CI [{row['ci_lower']:.2f}, {row['ci_upper']:.2f}], "
-            f"{_p_text(holm_p)} ({verdict} after Holm correction)."
+            "Minimum-heading contrast {}: {:.2f} deg, 95% CI [{:.2f}, {:.2f}], {} ({} after Holm correction).",
+            contrast_name, row['estimate'], row['ci_lower'], row['ci_upper'], _p_text(holm_p), verdict
         )
     participant_cells = (
         features.groupby(["participant", "yielding", "order"], observed=True)["heading_at_pass_deg"]
@@ -104,8 +103,8 @@ def _log_results(
         float_format=lambda value: f"{value:.2f}",
     )
     logger.info(
-        "Heading at participant passage "
-        f"(participant-marginal degrees; 95% CI):\n{passage_table}"
+        "Heading at participant passage (participant-marginal degrees; 95% CI):\n{}",
+        passage_table
     )
 
     passage = contrasts[contrasts["metric"].eq("heading_at_pass_deg")].set_index("contrast")
@@ -116,34 +115,30 @@ def _log_results(
     ):
         row = passage.loc[contrast_name]
         logger.info(
-            f"{label}: {row['estimate']:.2f} deg, "
-            f"95% CI [{row['ci_lower']:.2f}, {row['ci_upper']:.2f}], "
-            f"{_p_text(float(row['p_holm_within_metric']))}."
+            "{}: {:.2f} deg, 95% CI [{:.2f}, {:.2f}], {}.",
+            label, row['estimate'], row['ci_lower'], row['ci_upper'], _p_text(float(row['p_holm_within_metric']))
         )
     for yielding, label in ((0, "Non-yielding"), (1, "Yielding")):
         row = figure_tests[figure_tests["yielding"].eq(yielding)].iloc[0]
         logger.info(
-            f"{label} passage-window order contrast (PF/AS minus AF/PS): "
-            f"{row['estimate']:.2f} deg, "
-            f"95% CI [{row['ci_lower']:.2f}, {row['ci_upper']:.2f}], "
-            f"{_p_text(float(row['p_holm_across_panels']))} across the two panels."
+            "{} passage-window order contrast (PF/AS minus AF/PS): {:.2f} deg, 95% CI [{:.2f}, {:.2f}], {} "
+            "across the two panels.",
+            label, row['estimate'], row['ci_lower'], row['ci_upper'], _p_text(float(row['p_holm_across_panels']))
         )
         panel_pointwise = pointwise_tests[pointwise_tests["yielding"].eq(yielding)]
         significant_count = int(panel_pointwise["significant"].sum())
         logger.info(
-            f"{label} event-aligned pointwise paired t-tests (PF/AS vs AF/PS): "
-            f"{significant_count} of {len(panel_pointwise)} "
-            f"{HEAD_HEADING_TIME_BIN_MS}-ms bins had raw "
-            f"p<{float(panel_pointwise['p_threshold'].iloc[0]):.3f}; "
-            f"marker ranges: {_significant_time_ranges(panel_pointwise)}."
+            "{} event-aligned pointwise paired t-tests (PF/AS vs AF/PS): {} of {} {}-ms bins had raw p<{:.3f}; "
+            "marker ranges: {}.",
+            label, significant_count, len(panel_pointwise), HEAD_HEADING_TIME_BIN_MS,
+            float(panel_pointwise['p_threshold'].iloc[0]), _significant_time_ranges(panel_pointwise)
         )
     spacing = distance[
         distance["metric"].eq("heading_at_pass_deg") & distance["test"].eq("distance")
     ].iloc[0]
     logger.info(
-        f"Global spacing test for passage heading: "
-        f"F({spacing['df1']:.0f},{spacing['df2']:.0f})={spacing['F']:.2f}, "
-        f"p={spacing['p_raw']:.3f}, Holm p={spacing['p_holm_within_metric']:.3f}."
+        "Global spacing test for passage heading: F({:.0f},{:.0f})={:.2f}, p={:.3f}, Holm p={:.3f}.",
+        spacing['df1'], spacing['df2'], spacing['F'], spacing['p_raw'], spacing['p_holm_within_metric']
     )
     onset = contrasts[
         contrasts["metric"].eq("recovery_onset_20pct_rel_pass_s")
@@ -151,11 +146,10 @@ def _log_results(
     ].iloc[0]
     available = int(quality_map["onset_20pct_available"])
     logger.info(
-        "Exploratory final-sustained 20% recovery onset, yielding minus "
-        f"non-yielding: {onset['estimate']:.2f} s, "
-        f"95% CI [{onset['ci_lower']:.2f}, {onset['ci_upper']:.2f}], "
-        f"{_p_text(float(onset['p_holm_within_metric']))}; available in {available}/{len(features)} trials "
-        f"({100.0 * available / len(features):.1f}%)."
+        "Exploratory final-sustained 20% recovery onset, yielding minus non-yielding: {:.2f} s, 95% CI "
+        "[{:.2f}, {:.2f}], {}; available in {}/{} trials ({:.1f}%).",
+        onset['estimate'], onset['ci_lower'], onset['ci_upper'], _p_text(float(onset['p_holm_within_metric'])),
+        available, len(features), 100.0 * available / len(features)
     )
     stop_rows = event_contrasts[event_contrasts["metric"].eq("stopping_change_deg")].set_index("contrast")
     for contrast_name, label in (
@@ -165,9 +159,8 @@ def _log_results(
     ):
         row = stop_rows.loc[contrast_name]
         logger.info(
-            f"{label}: {row['estimate']:.2f} deg, "
-            f"95% CI [{row['ci_lower']:.2f}, {row['ci_upper']:.2f}], "
-            f"{_p_text(float(row['p_holm_12']))}."
+            "{}: {:.2f} deg, 95% CI [{:.2f}, {:.2f}], {}.",
+            label, row['estimate'], row['ci_lower'], row['ci_upper'], _p_text(float(row['p_holm_12']))
         )
     logger.info(
         'Interpretation: horizontal HMD orientation only, not gaze or attention;' \

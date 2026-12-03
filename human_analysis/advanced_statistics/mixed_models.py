@@ -160,8 +160,8 @@ class RepeatedMeasuresMixin:
 
         if warning_messages:
             logger.warning(
-                f"MixedLM converged with warnings for formula '{formula}' "
-                f"(re_formula={re_formula}): {warning_messages}"
+                "MixedLM converged with warnings for formula '{}' (re_formula={}): {}",
+                formula, re_formula, warning_messages
             )
 
         return fit
@@ -193,7 +193,7 @@ class RepeatedMeasuresMixin:
         """
         # Try more expressive models first and fall back to simpler ones when convergence fails.
         if smf is None:
-            logger.warning(f"statsmodels is unavailable. Skipping model: {formula}")
+            logger.warning("statsmodels is unavailable. Skipping model: {}", formula)
             return None, None
 
         # Prepare the ordered list of model fitting strategies. Random-slope
@@ -219,7 +219,7 @@ class RepeatedMeasuresMixin:
                 return fit, model_name
             except Exception as exc:
                 logger.warning(
-                    f"Model attempt failed ({model_name}, re_formula={current_re_formula}): {exc}"
+                    "Model attempt failed ({}, re_formula={}): {}", model_name, current_re_formula, exc
                 )
 
         # If all mixed models fail, fall back to clustered OLS so the analysis can still produce
@@ -230,11 +230,11 @@ class RepeatedMeasuresMixin:
                 cov_kwds={"groups": df[group_col]},
             )
             logger.warning(
-                f"Falling back to clustered OLS for formula '{formula}' after mixed model failures."
+                "Falling back to clustered OLS for formula '{}' after mixed model failures.", formula
             )
             return fit, "ols_clustered"
         except Exception as exc:
-            logger.error(f"All model attempts failed for formula '{formula}': {exc}")
+            logger.error("All model attempts failed for formula '{}': {}", formula, exc)
             return None, None
 
     def _coef_frame(self, fit, outcome: str, model_name: str,
@@ -555,7 +555,7 @@ class RepeatedMeasuresMixin:
                 )
             ):
                 logger.info(
-                    f"Reused cached improved model tables for {analysis_label}."
+                    "Reused cached improved model tables for {}.", analysis_label
                 )
                 return cached
         required = [

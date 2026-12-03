@@ -139,15 +139,15 @@ def ensure_slider_tables(
 
     logger.info("Generating missing slider input tables.")
     for path in missing:
-        logger.info(f"Missing slider table: {path}")
+        logger.info("Missing slider table: {}", path)
 
     HMD.read_slider_data(data_folder, output_dir)
 
     for path in expected:
         if os.path.isfile(path):
-            logger.info(f"Slider table ready: {path}")
+            logger.info("Slider table ready: {}", path)
         else:
-            logger.warning(f"Expected slider table was not created: {path}")
+            logger.warning("Expected slider table was not created: {}", path)
 
 
 def run_advanced_statistics(trial_level_df: pd.DataFrame, trigger_threshold: float) -> None:
@@ -160,8 +160,8 @@ def run_advanced_statistics(trial_level_df: pd.DataFrame, trigger_threshold: flo
         stats_module, "ADVANCED_STATS_SPECIFICATION", "missing"
     )
     loaded_stats_path = os.path.abspath(getattr(stats_module, "__file__", "unknown"))
-    logger.info(f"Resolved stats module: {loaded_stats_path}")
-    logger.info(f"Resolved stats specification: {loaded_stats_version}")
+    logger.info("Resolved stats module: {}", loaded_stats_path)
+    logger.info("Resolved stats specification: {}", loaded_stats_version)
     if loaded_stats_version != ANALYSIS_PIPELINE_VERSION:
         raise RuntimeError(
             "analysis.py and stats.py do not belong to the same reviewer-response "
@@ -226,9 +226,8 @@ def run_advanced_statistics(trial_level_df: pd.DataFrame, trigger_threshold: flo
             + ", ".join(missing_outputs)
         )
     logger.info(
-        "Reviewer-response output verification passed: "
-        f"{len(required_outputs)} required tables are present; "
-        f"result groups={sorted(results)}"
+        "Reviewer-response output verification passed: {} required tables are present; result groups={}",
+        len(required_outputs), sorted(results)
     )
 
 
@@ -358,16 +357,16 @@ def run_keypress_condition_plots(
 ) -> None:
     """Create all keypress figures for one trigger threshold."""
     logger.info(
-        f"Generating keypress figures with trigger threshold {trigger_threshold:.3f}."
+        "Generating keypress figures with trigger threshold {:.3f}.", trigger_threshold
     )
     if output_subdir:
         logger.info(
-            f"Keypress figures will be grouped under subfolder: {output_subdir}"
+            "Keypress figures will be grouped under subfolder: {}", output_subdir
         )
 
     for spec in _keypress_plot_specs():
         logger.info(
-            f"Creating keypress figure '{spec['name']}' at threshold {trigger_threshold:.3f}."
+            "Creating keypress figure '{}' at threshold {:.3f}.", spec['name'], trigger_threshold
         )
         plot_spec = spec.copy()
         HMD.plot_column(
@@ -385,9 +384,9 @@ def main() -> None:
     HMD = HMD_helper()
     os.makedirs(output_folder, exist_ok=True)
     logger.info("Analysis started.")
-    logger.info(f"Analysis source file: {Path(__file__).resolve()}")
-    logger.info(f"Analysis source version: {ANALYSIS_SOURCE_VERSION}")
-    logger.info(f"Analysis pipeline version: {ANALYSIS_PIPELINE_VERSION}")
+    logger.info("Analysis source file: {}", Path(__file__).resolve())
+    logger.info("Analysis source version: {}", ANALYSIS_SOURCE_VERSION)
+    logger.info("Analysis pipeline version: {}", ANALYSIS_PIPELINE_VERSION)
 
     if not TRIGGER_PRESS_THRESHOLDS:
         raise ValueError("TRIGGER_PRESS_THRESHOLDS must contain at least one threshold.")
@@ -406,8 +405,8 @@ def main() -> None:
 
     trigger_threshold = PRIMARY_TRIGGER_THRESHOLD
     logger.info(
-        f"Using trigger press threshold {trigger_threshold:.3f} for the main analysis. "
-        f"Sensitivity thresholds: {TRIGGER_PRESS_THRESHOLDS}."
+        "Using trigger press threshold {:.3f} for the main analysis. Sensitivity thresholds: {}.",
+        trigger_threshold, TRIGGER_PRESS_THRESHOLDS
     )
 
     cache = ProcessedExperimentCache(PROCESSED_DATA_CACHE, output_folder)
@@ -427,23 +426,23 @@ def main() -> None:
 
     if ALWAYS_ANALYSE:
         if cache.delete_existing():
-            logger.info(f"Deleted previous processed-data cache: {cache.cache_path}")
+            logger.info("Deleted previous processed-data cache: {}", cache.cache_path)
         else:
             logger.info("No previous processed-data cache was present.")
         processed_data = rebuild_processed_data()
         cache.save(processed_data)
         reanalysed_this_run = True
-        logger.info(f"Saved complete processed-data cache: {cache.cache_path}")
+        logger.info("Saved complete processed-data cache: {}", cache.cache_path)
     else:
-        logger.info(f"Loading processed human-experiment data only from: {cache.cache_path}")
+        logger.info("Loading processed human-experiment data only from: {}", cache.cache_path)
         processed_data, reanalysed_this_run = cache.load_or_build(
             builder=rebuild_processed_data,
             expected_settings=CACHE_SETTINGS,
         )
         if reanalysed_this_run:
             logger.warning(
-                "Processed-data cache was not present. Completed a full raw-data "
-                f"analysis and created: {cache.cache_path}"
+                "Processed-data cache was not present. Completed a full raw-data analysis and created: {}",
+                cache.cache_path
             )
         else:
             logger.info("Loaded the existing processed-data cache successfully.")
@@ -612,8 +611,8 @@ def main() -> None:
         source_cache_key=f'{processed_data["created_utc"]}|{event_schedule_key}',
     )
     logger.info(
-        "Head-heading analysis completed; cached participant-level results "
-        f"reused={head_heading_results['cache_reused']}."
+        "Head-heading analysis completed; cached participant-level results reused={}.",
+        head_heading_results['cache_reused']
     )
 
     run_advanced_statistics(
@@ -631,8 +630,8 @@ def main() -> None:
         statistical_table_count = cache.capture_statistical_tables(processed_data)
         cache.save(processed_data)
         logger.info(
-            f"Stored {statistical_table_count} generated statistical tables "
-            "in the processed-data cache."
+            "Stored {} generated statistical tables in the processed-data cache.",
+            statistical_table_count
         )
     logger.info("Analysis finished.")
 

@@ -112,8 +112,8 @@ class BinomialMixin:
             incomplete_count = int((current[valid_column] != expected_bins).sum())
             if incomplete_count:
                 logger.warning(
-                    f"Excluded {incomplete_count} incomplete event windows from "
-                    f"{analysis_label}."
+                    "Excluded {} incomplete event windows from {}.",
+                    incomplete_count, analysis_label
                 )
                 current = current.loc[
                     current[valid_column].eq(expected_bins)
@@ -660,8 +660,8 @@ class BinomialMixin:
         successful = 0
         log_every = max(1, n_resamples // 10)
         logger.info(
-            f"Starting participant bootstrap with {n_resamples} resamples, "
-            f"{n_participants} participants, and seed {random_seed}."
+            "Starting participant bootstrap with {} resamples, {} participants, and seed {}.",
+            n_resamples, n_participants, random_seed
         )
 
         for bootstrap_index in range(n_resamples):
@@ -712,9 +712,8 @@ class BinomialMixin:
                     )
             if (bootstrap_index + 1) % log_every == 0:
                 logger.info(
-                    "Participant bootstrap progress: "
-                    f"{bootstrap_index + 1}/{n_resamples}; "
-                    f"successful={successful}."
+                    "Participant bootstrap progress: {}/{}; successful={}.",
+                    bootstrap_index + 1, n_resamples, successful
                 )
 
         marginal_draws = marginal_draws[:successful, :]
@@ -942,8 +941,8 @@ class BinomialMixin:
             f"{analysis_label}_diagnostics.csv",
         )
         logger.info(
-            "Participant bootstrap completed: "
-            f"{successful}/{n_resamples} successful resamples."
+            "Participant bootstrap completed: {}/{} successful resamples.",
+            successful, n_resamples
         )
         return {
             "marginal_probabilities": marginal_summary,

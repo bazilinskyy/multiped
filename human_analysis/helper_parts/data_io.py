@@ -200,7 +200,7 @@ class DataIOMixin:
             video_length_sec = video_length_row.values[0] / 1000  # Convert ms to seconds
             all_timestamps = np.round(np.arange(0.0, video_length_sec + resolution, resolution), 2).tolist()
         else:
-            logger.warning(f"Video length not found in mapping for video_id {video_id}")
+            logger.warning("Video length not found in mapping for video_id {}", video_id)
 
         # Build DataFrame with one row per timestamp
         combined_df = pd.DataFrame({"Timestamp": all_timestamps})
@@ -280,7 +280,7 @@ class DataIOMixin:
                 ).tolist()
             )
         else:
-            logger.warning(f"Video length not found in mapping for video_id {video_id}")
+            logger.warning("Video length not found in mapping for video_id {}", video_id)
             all_timestamps = sorted(all_timestamps)
 
         combined_df = pd.DataFrame({"Timestamp": all_timestamps})

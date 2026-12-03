@@ -101,12 +101,12 @@ class FigureExportMixin:
         if save_html:
             output_html = output_base + ".html"
             py.offline.plot(fig, filename=output_html, auto_open=open_browser)
-            logger.info(f"Saved figure: {output_html}")
+            logger.info("Saved figure: {}", output_html)
 
             if save_final:
                 final_html = final_base + ".html"
                 shutil.copy2(output_html, final_html)
-                logger.info(f"Saved figure: {final_html}")
+                logger.info("Saved figure: {}", final_html)
 
         # remove white margins
         if remove_margins:
@@ -117,15 +117,15 @@ class FigureExportMixin:
             try:
                 output_eps = output_base + ".eps"
                 fig.write_image(output_eps, width=width, height=height)
-                logger.info(f"Saved figure: {output_eps}")
+                logger.info("Saved figure: {}", output_eps)
 
                 if save_final:
                     final_eps = final_base + ".eps"
                     shutil.copy2(output_eps, final_eps)
-                    logger.info(f"Saved figure: {final_eps}")
+                    logger.info("Saved figure: {}", final_eps)
             except Exception as exc:
                 logger.warning(
-                    f"Skipping EPS export for '{name}' because Plotly/Kaleido could not create the EPS file: {exc}"
+                    "Skipping EPS export for '{}' because Plotly/Kaleido could not create the EPS file: {}", name, exc
                 )
 
         # save as png
@@ -133,15 +133,15 @@ class FigureExportMixin:
             try:
                 output_png = output_base + ".png"
                 fig.write_image(output_png, width=width, height=height)
-                logger.info(f"Saved figure: {output_png}")
+                logger.info("Saved figure: {}", output_png)
 
                 if save_final:
                     final_png = final_base + ".png"
                     shutil.copy2(output_png, final_png)
-                    logger.info(f"Saved figure: {final_png}")
+                    logger.info("Saved figure: {}", final_png)
             except Exception as exc:
                 logger.warning(
-                    f"Skipping PNG export for '{name}' because Plotly/Kaleido could not create the PNG file: {exc}"
+                    "Skipping PNG export for '{}' because Plotly/Kaleido could not create the PNG file: {}", name, exc
                 )
 
         # save as mp4
@@ -149,8 +149,8 @@ class FigureExportMixin:
             try:
                 output_mp4 = output_base + '.mp4'
                 fig.write_image(output_mp4, width=width, height=height)
-                logger.info(f"Saved figure: {output_mp4}")
+                logger.info("Saved figure: {}", output_mp4)
             except Exception as exc:
                 logger.warning(
-                    f"Skipping MP4 export for '{name}' because Plotly/Kaleido could not create the MP4 file: {exc}"
+                    "Skipping MP4 export for '{}' because Plotly/Kaleido could not create the MP4 file: {}", name, exc
                 )

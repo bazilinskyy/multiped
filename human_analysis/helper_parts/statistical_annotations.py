@@ -91,7 +91,7 @@ class StatisticalAnnotationMixin:
                 if np.isnan(p_val):  # type: ignore
                     p_val = 1.0
             except Exception as e:
-                logger.warning(f"Skipping t-test at time index {i} due to error: {e}")
+                logger.warning("Skipping t-test at time index {} due to error: {}", i, e)
                 p_val = 1.0
 
             p_values.append(p_val)
@@ -166,7 +166,7 @@ class StatisticalAnnotationMixin:
                         )
                         threshold = common.get_configs("p_value")
                         sig = [int(value < threshold) for value in p_vals]
-                        logger.info(f"Reused cached statistical test CSV: {stats_path}")
+                        logger.info("Reused cached statistical test CSV: {}", stats_path)
 
                 if p_vals is None or sig is None:
                     p_vals, sig = self.ttest(
@@ -263,7 +263,7 @@ class StatisticalAnnotationMixin:
             os.makedirs(out_dir, exist_ok=True)
 
         df.to_csv(out_path, index=False)
-        logger.info(f"Saved statistical test CSV: {out_path}")
+        logger.info("Saved statistical test CSV: {}", out_path)
 
     @staticmethod
     def draw_events(fig, yaxis_range, events, events_width, events_dash, events_colour,

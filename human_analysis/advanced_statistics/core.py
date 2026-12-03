@@ -323,5 +323,5 @@ class CoreStatsMixin:
         # generated tables grouped together.
         path = os.path.join(self.stats_dir, filename)
         df.to_csv(path, index=False)
-        logger.info(f"Saved table: {path}")
+        logger.info("Saved table: {}", path)
         return path

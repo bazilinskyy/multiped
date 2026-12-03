@@ -136,7 +136,7 @@ class TriggerFeatureMixin:
                     and "event_schedule_key" in cached.columns
                     and cached["event_schedule_key"].astype(str).eq(event_schedule_key).all()
                 ):
-                    logger.info(f"Loading cached trigger feature table: {out_csv}")
+                    logger.info("Loading cached trigger feature table: {}", out_csv)
                     return cached
             logger.info(
                 "Cached trigger feature table lacks the requested threshold or "
@@ -174,7 +174,7 @@ class TriggerFeatureMixin:
             video_id = match.group(1)
             map_row = self._mapping_row_for_video(video_id)
             if map_row is None:
-                logger.warning(f"Skipping {video_id}: missing mapping row")
+                logger.warning("Skipping {}: missing mapping row", video_id)
                 continue
 
         # Resolve the scenario specific cutoff before loading participant samples.
@@ -192,7 +192,7 @@ class TriggerFeatureMixin:
         # Load the participant matrix that contains one timestamp column and one column per participant.
             df = pd.read_csv(file_path)
             if "Timestamp" not in df.columns:
-                logger.warning(f"Skipping {video_id}: Timestamp column missing in {file_path}")
+                logger.warning("Skipping {}: Timestamp column missing in {}", video_id, file_path)
                 continue
 
         # Clean timestamps so time based filtering and spacing calculations are reliable.
@@ -200,7 +200,7 @@ class TriggerFeatureMixin:
             df = df.dropna(subset=["Timestamp"]).sort_values("Timestamp").reset_index(drop=True)
 
             if df.empty:
-                logger.warning(f"Skipping {video_id}: no timestamp rows are available")
+                logger.warning("Skipping {}: no timestamp rows are available", video_id)
                 continue
 
         # Derive the effective time grid from the retained timestamps.
@@ -534,9 +534,8 @@ class TriggerFeatureMixin:
         feature_df.to_csv(out_csv, index=False)
 
         logger.info(
-            f"Built trigger feature table with {len(feature_df)} rows across "
-            f"{feature_df['participant'].nunique()} participants and "
-            f"{feature_df['video_id'].nunique()} videos"
+            "Built trigger feature table with {} rows across {} participants and {} videos",
+            len(feature_df), feature_df['participant'].nunique(), feature_df['video_id'].nunique()
         )
-        logger.info(f"Saved table: {out_csv}")
+        logger.info("Saved table: {}", out_csv)
         return feature_df

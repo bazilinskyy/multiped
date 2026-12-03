@@ -281,17 +281,17 @@ def _save_plotly_only(
         filename=str(output_base.with_suffix(".html")),
         auto_open=bool(open_browser) and figures_open_in_browser(),
     )
-    logger.info(f"Saved Plotly figure: {output_base.with_suffix('.html')}")
+    logger.info("Saved Plotly figure: {}", output_base.with_suffix('.html'))
 
     for suffix, label in ((".eps", "EPS"), (".png", "PNG")):
         output_path = output_base.with_suffix(suffix)
         try:
             fig.write_image(str(output_path), width=width, height=height)
-            logger.info(f"Saved Plotly figure: {output_path}")
+            logger.info("Saved Plotly figure: {}", output_path)
         except Exception as exc:
             logger.warning(
-                f"Skipping {label} export for '{name}' because Plotly/Kaleido "
-                f"could not create the file: {exc}"
+                "Skipping {} export for '{}' because Plotly/Kaleido could not create the file: {}",
+                label, name, exc
             )
 
 def _p_text(value: float, label: str = "Holm p") -> str:
