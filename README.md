@@ -258,12 +258,19 @@ The AV's motion was the same in every trial with the same vehicle behaviour, so 
 
 The Unity project is in [`multiped-unity/`](multiped-unity). Open it with **Unity 2022.3.5f1**; the experiment scene is `Assets/Scenes/Environment.unity`, and the AV motion, the eHMI and the event log are controlled by `Assets/Prefabs/Sander Assets/Scripts/CarMovement.cs`. The experiment ran on a Windows PC with the Meta Quest 3 connected through Meta Quest Link.
 
-> [!IMPORTANT]
-> **Which version of the car script was used in the experiment?** All data were collected (December 2024 to November 2025) with the original vehicle motion of the simulator of Dey et al. (2021). After data collection, `CarMovement.cs` was changed for future studies: the non-yielding AV now starts from standstill and keeps exactly 50 km/h, and the yielding AV brakes at a constant 2.4 m/s². These later changes were **not** used in this study. To run the environment exactly as in the experiment, check out commit [`6a9e738`](https://github.com/bazilinskyy/multiped/tree/6a9e738):
->
-> ```bash
-> git checkout 6a9e738 -- "multiped-unity/Assets/Prefabs/Sander Assets/Scripts/CarMovement.cs"
-> ```
+### Car script: the version used in the study and an updated version
+
+The car script in the Unity project, `CarMovement.cs`, is the version used in the experiment and in all analyses. It keeps the vehicle motion of the simulator of Dey et al. (2021) unchanged.
+
+An updated version for future studies is provided separately in [`unity_variants/CarMovement_constant_motion.cs`](unity_variants/CarMovement_constant_motion.cs). It was **not** used in this study. To use it, replace `Assets/Prefabs/Sander Assets/Scripts/CarMovement.cs` with it (keep the file name `CarMovement.cs`). The vehicle event times then differ from those in this README and in the paper.
+
+| | Used in this study (`CarMovement.cs`) | Updated version (`unity_variants/`) |
+|---|---|---|
+| How the motion is defined | The car follows a fixed path, with its speed set by curves drawn in Unity | The car's speed is calculated from set values (speed, acceleration, deceleration) |
+| Non-yielding AV | Passes the pedestrians at 50 km/h without slowing down, 9.58 s after the start | Starts from standstill, reaches 50 km/h after 1.25 s (40 km/h per second) and then keeps exactly 50 km/h |
+| Yielding AV: braking | Brakes over 40 m in 5.24 s (mean 2.65 m/s²); the deceleration varies during braking | Starts from standstill like the non-yielding AV, drives at 50 km/h, then brakes at a constant 2.4 m/s² (40.19 m in 5.79 s) |
+| Yielding AV: standstill and drive-off | Stops at 11.00 s, drives off at 14.00 s | Stands still for exactly 3 s, then drives off at 2 m/s² |
+| Event log | Stopping and driving off are detected from a speed estimate updated every 0.5 s, so logged times can lag by up to 0.5 s | Every event is logged at its exact time |
 
 ## Repository structure
 
@@ -281,7 +288,8 @@ multiped/
 ├── default.config           # Default settings (copy to `config` and edit)
 ├── figures/                 # Figures (PNG, EPS and interactive HTML)
 ├── media/                   # Images and animations used in this README (make_gifs.py draws the animations)
-├── multiped-unity/          # Unity project of the VR environment
+├── multiped-unity/          # Unity project of the VR environment (as used in the study)
+├── unity_variants/          # Updated car script for future studies (not used in this study)
 ├── pyproject.toml, uv.lock  # Python dependencies
 └── LICENSE
 ```

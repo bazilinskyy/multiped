@@ -6,7 +6,7 @@ times in ``mapping.csv`` come from a simulator log whose values scatter for two
 technical reasons:
 
 * standstill and drive-off were detected from a speed estimate that the
-  simulator updated only every 0.5 s (``CarMovement.speedSampleInterval``), so
+  simulator updated only every 0.5 s (speed loop in ``CarMovement.cs``), so
   the logged times lag the true events by up to about 0.5 s and the logged
   standstill durations are exactly 2.50 s or 3.00 s;
 * braking onset and pedestrian passages were detected once per 20-ms physics
@@ -19,9 +19,9 @@ onset and passage times are the modal logged values: one value per vehicle
 behaviour for the first roadside position and one value per vehicle behaviour
 and inter-pedestrian distance for the second position.
 
-The Unity script has since been changed so that future experiments do not
-have this scatter: the AV brakes at a constant 2.4 m/s^2 and every event is
-logged at its exact time (``CarMovement.UpdateConstantDecelYield``).
+An updated script for future experiments, in which the AV brakes at a constant
+2.4 m/s^2 and every event is logged at its exact time, is provided separately in
+``unity_variants/CarMovement_constant_motion.cs``; it was not used in this study.
 """
 
 from __future__ import annotations

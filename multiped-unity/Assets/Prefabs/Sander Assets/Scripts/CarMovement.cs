@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO; // For writing .txt logs
 using UnityEngine;
 using Pixelplacement;
+using Pixelplacement.TweenSystem;
 using UnityEngine.UI;
 using UnityEngine.XR;
 using PlayFab;
@@ -26,17 +27,27 @@ public class CarMovement : MonoBehaviour
     /// <summary>Splines for segmented routes (yield scenarios) and the full route (no yield).</summary>
     public Spline FirstSpline; public Spline SecondSpline; public Spline ThirdSpline; public Spline FourthSpline; public Spline FullSpline;
 
-    /// <summary>Easing curve for the wheel rotation of the non-yielding car.</summary>
-    public AnimationCurve FullCurve;
+    /// <summary>Animation curves for the motion timing of different route parts.</summary>
+    public AnimationCurve FirstCurve; public AnimationCurve SecondCurve; public AnimationCurve FullCurve;
+
+    // Tween handles for route segments
+    TweenBase FirstTween; TweenBase SecondTween; TweenBase ThirdTween; TweenBase FourthTween; TweenBase FullTween;
+
+    // Timings/distances used when yielding to a pedestrian (scenario specific)
+    private float firstAni = 11f;   // Duration of first segment when yielding to P1
+    private float secDel = 14f;     // Delay before second segment when yielding to P1
+    private int firstDist = 115;    // Wheel rotation distance for segment 1 (yield P1)
 
     /// <summary>Reference point on car route used for distance checks.</summary>
     public GameObject measuringPoint;
     /// <summary>Current distance of car along measurement axis (meters).</summary>
     public float carDistance;
 
-    // Wheel rotation parameters
+    // Timings for other scenarios and wheel rotation parameters
+    private float secAni = 5f;
     private int Ani = 12;
     private float wheelSize = 0.5f;
+    private int secDist = 30;
     private int Dist = 145;
 
     /// <summary>Wheel mesh references (used for rotation animations).</summary>
@@ -82,9 +93,10 @@ public class CarMovement : MonoBehaviour
     public float pedestrian1_distance_x;
     public float pedestrian2_distance_x;
 
-    /// <summary>Current commanded car speed (km/h).</summary>
+    /// <summary>Estimated car speed (km/h), updated by <see cref="SpeedCalculator"/>.</summary>
     public float speed;
 
+    int counter;                      // Internal counter to gate yield logging events
     /// <summary>True while we are in a yielding phase (approach/stop/resume) for the current car.</summary>
     public bool yielding;
 
@@ -115,88 +127,45 @@ public class CarMovement : MonoBehaviour
     // ========================= File logging =========================
 
     string logFilePath; // Absolute path to the text log file
-    bool logInitialized = false;
 
-    // ========================= Speed limiting (non-yield) =========================
+    // ========================= Yield event logging =========================
 
-    [Header("Speed limit (non-yield)")]
-    [Tooltip("Maximum physical speed the car is allowed to reach in km/h when not yielding.")]
-    public float maxSpeedKmh = 50f;
+    [Header("Yield event logging")]
+    [Tooltip("Consider the car 'stopped' if speed (km/h) is <= this threshold.")]
+    public float stoppedSpeedKmhThreshold = 0.5f;
 
-    // With 40 km/h/s the non-yielding AV reaches 50 km/h 1.25 s after trial onset,
-    // more than 100 m before the pedestrians, and then drives at a constant speed.
-    [Tooltip("Acceleration toward max speed in km/h per second (non-yield).")]
-    public float accelKmhPerSec = 40f;
-
-    // Internal state for manual movement on FullSpline (non-yield)
-    bool _fullManualActive = false;
-    float _fullT = 0f;               // current param on [0,1] along FullSpline
-    float _currentSpeedMps = 0f;     // current speed in m/s (for movement, not logging)
-
-    // ========================= Yielding: constant deceleration =========================
-    // A yielding AV accelerates from rest like the non-yielding AV (accelKmhPerSec), cruises at
-    // yieldCruiseSpeedKmh, brakes at exactly yieldDecelerationMps2 so that it stops at the end of the
-    // stop spline (FirstSpline for Yield = 1, ThirdSpline for Yield = 2), stands still for exactly
-    // yieldStandstillS, and drives off along the next spline. The braking distance follows from
-    // v^2 / (2a): 40.19 m for 50 km/h and 2.4 m/s^2. Event times in the log are exact (interpolated
-    // within the physics step), and the logged speed is the commanded speed.
-    // (The multiped experiment used a tween with a hand-drawn speed curve instead, so its braking
-    // was not at a constant rate; that motion has been removed.)
-
-    [Header("Yielding (constant deceleration)")]
-    [Tooltip("Cruise speed before braking (km/h).")]
-    public float yieldCruiseSpeedKmh = 50f;
-
-    [Tooltip("Constant braking deceleration (m/s^2).")]
-    public float yieldDecelerationMps2 = 2.4f;
-
-    [Tooltip("Time at standstill before driving off (s).")]
-    public float yieldStandstillS = 3f;
-
-    [Tooltip("Acceleration when driving off after the standstill (m/s^2).")]
-    public float yieldDriveOffAccelMps2 = 2f;
-
-    enum YieldPhase { Idle, Approach, Braking, Standstill, DriveOff, Done }
-    YieldPhase _yPhase = YieldPhase.Idle;
-
-    Spline _yStopSpline, _yGoSpline;   // spline ending at the stop point, and the spline after it
-    float[] _yStopLut, _yGoLut;        // cumulative arc length (m) at t = i / ArcLutSteps
-    float _yStopLength, _yGoLength;    // spline lengths (m)
-    float _yS;                         // arc length travelled along the current spline (m)
-    float _ySpeedMps;                  // commanded speed (m/s)
-    float _yBrakeOnsetS;               // arc length on the stop spline where braking begins (m)
-    float _yBrakeDecelMps2;            // deceleration actually applied (equals yieldDecelerationMps2 when at cruise speed)
-    float _yStandstillElapsed;         // time spent at standstill (s)
-    const int ArcLutSteps = 1000;
+    bool lastYieldingState = false; // For rising/falling edge detection of yielding
+    bool isStopped = false;         // Tracks 'stopped' sub-state within yielding
 
     /// <summary>
-    /// Unity Awake: cache AudioSource reference and initialize logging.
+    /// Unity Awake: cache AudioSource reference.
     /// </summary>
     public void Awake()
     {
         AudioBeep = GetComponent<AudioSource>();
+    }
 
-        // Initialize logging here, BEFORE any Start() on any script
+    /// <summary>
+    /// Unity Start: set up log path, ensure the log file exists, and write a header.
+    /// </summary>
+    void Start()
+    {
+        // Helpful for debugging paths across platforms
+        Debug.Log("Application.dataPath = " + Application.dataPath);
+        Debug.Log("Application.persistentDataPath = " + Application.persistentDataPath);
+
+        // In Editor, write into Assets for convenience; in builds, use persistentDataPath
 #if UNITY_EDITOR
         logFilePath = Path.Combine(Application.dataPath, "CarCrossingLog.txt");
 #else
         logFilePath = Path.Combine(Application.persistentDataPath, "CarCrossingLog.txt");
 #endif
 
-        logInitialized = true;
-
         EnsureLogFileExists();
+
+        // Prove we can write immediately
         AppendLogToFile("=== Car Crossing Log STARTED ===");
         Debug.Log("Logging to: " + logFilePath);
-    }
-
-    /// <summary>
-    /// Unity Start: check the scene references (logging already initialized in Awake).
-    /// </summary>
-    void Start()
-    {
-        if (distance_cube == null)
-            Debug.LogWarning("CarMovement: distance_cube is not assigned. Distances and crossings will not be logged until it is set.");
     }
 
     /// <summary>
@@ -230,13 +199,6 @@ public class CarMovement : MonoBehaviour
     /// <param name="message">Line to write (no newline required).</param>
     void AppendLogToFile(string message)
     {
-        // Only care that we have a valid path
-        if (string.IsNullOrEmpty(logFilePath))
-        {
-            Debug.LogError("CarMovement: logFilePath is null or empty, cannot write log line.");
-            return;
-        }
-
         try
         {
             using (var sw = new StreamWriter(logFilePath, true))
@@ -254,6 +216,9 @@ public class CarMovement : MonoBehaviour
     /// Unified logger: mirrors to Console, PlayFab buffer (if available), and file.
     /// Adds eHMI state and optionally pedestrian positions.
     /// </summary>
+    /// <param name="msg">Base message.</param>
+    /// <param name="p1">Optional P1 position included in the log line.</param>
+    /// <param name="p2">Optional P2 position included in the log line.</param>
     void LogLine(string msg, Vector3? p1 = null, Vector3? p2 = null)
     {
         string ehmi = (conditionScript != null && conditionScript.eHMIOn == 1) ? "On" : "Off";
@@ -289,6 +254,7 @@ public class CarMovement : MonoBehaviour
         yieldArray = yieldArrayDemo;
         conditionScript = GameObject.Find("ConditionController").GetComponent<ConditionController>();
         StartCoroutine("Wave");
+        StartCoroutine(SpeedCalculator());
     }
 
     /// <summary>
@@ -307,7 +273,7 @@ public class CarMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Launches a trial run based on the current ConditionController settings:
+    /// Launches a trial run based on the current <see cref="ConditionController"/> settings:
     /// enables/disables eHMI, sets yield target, and starts the wave.
     /// </summary>
     public void StartCar()
@@ -354,27 +320,11 @@ public class CarMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Unity FixedUpdate: updates movement, distances, estimates speed, detects crossings/yield events,
+    /// Unity FixedUpdate: updates distances, estimates speed, detects crossings/yield events,
     /// and writes relevant logs each physics tick.
     /// </summary>
     public void FixedUpdate()
     {
-        // First, advance manual non-yield motion (if active)
-        if (Yield == 0 && WaveStarted)
-        {
-            UpdateNonYieldMotion();
-        }
-
-        // Yielding motion: constant deceleration
-        if (Yield > 0 && WaveStarted)
-        {
-            UpdateConstantDecelYield();
-        }
-
-        // If conditionScript is not yet assigned, avoid null reference crashes
-        if (conditionScript == null || distance_cube == null)
-            return;
-
         fixedDeltaTime = Time.time - startTime;
 
         // Compute distances (3D and X-axis only) to each pedestrian
@@ -386,11 +336,45 @@ public class CarMovement : MonoBehaviour
         // Car distance along measurement axis (3D)
         carDistance = Vector3.Distance(measuringPoint.transform.position, distance_cube.transform.position);
 
-        // Commanded speed (km/h)
-        speed = WaveStarted ? (Yield > 0 ? _ySpeedMps : _currentSpeedMps) * 3.6f : 0f;
+        // Update speed estimate (0.5s window) in parallel
+        StartCoroutine(SpeedCalculator());
 
         // Continuous per-tick console log (verbose)
         Debug.Log($"[car_t={(Time.time - startTime):F2}s] continous_pedestrian1_distance= {pedestrian1_distance_x} pedestrian2_distance= {pedestrian2_distance_x}");
+
+        // --------------------------- Legacy yielding gates (counter-based) ---------------------------
+        if (pedestrian2_distance < 43 && Yield == 1)
+        {
+            counter += 1;
+            if (counter == 1)
+            {
+                yielding = true;
+                Debug.Log("Start yielding at: " + fixedDeltaTime + "; Distance: " + carDistance);
+                Debug.Log("distance cube: " + distance_cube.transform.position + "P1_distance: " + conditionScript.p1_object.transform.position + "P2_distance: " + conditionScript.p2_object.transform.position);
+                Debug.Log("pedestrian1_distance= " + pedestrian1_distance + " pedestrian2_distance=" + pedestrian2_distance);
+            }
+
+            if (pedestrian2_distance < 3)
+            {
+                yielding = false;
+                Debug.Log("2nd_distance cube: " + distance_cube.transform.position + "P1_distance: " + conditionScript.p1_object.transform.position + "P2_distance: " + conditionScript.p2_object.transform.position);
+                Debug.Log("pedestrian1_distance= " + pedestrian1_distance + " pedestrian2_distance=" + pedestrian2_distance);
+            }
+        }
+        if (pedestrian1_distance < 43 && Yield == 2)
+        {
+            counter += 1;
+            if (counter == 1)
+            {
+                yielding = true;
+            }
+
+            if (pedestrian1_distance < 3)
+            {
+                yielding = false;
+            }
+        }
+        // -------------------------------------------------------------------------------------------
 
         // ====================== Crossing detection (zero-crossing on X with proximity gate) ======================
         Vector3 carPos = distance_cube.transform.position;
@@ -416,8 +400,7 @@ public class CarMovement : MonoBehaviour
                     p1Crossed = true;
                     float t = Time.time - startTime;
                     string wallClock = System.DateTime.UtcNow.AddHours(2f).ToString("HH:mm:ss");
-                    string exact = $" | t_exact={ExactCrossTime(t, lastRelX1.Value, relX1):F3}s";
-                    LogLine($"[CROSS] P1 at t={t:F2}s (wall {wallClock}) | carDist={carDistance:F1}m | speed={speed:F1} km/h | pedDistance={pedestrianPairDistance:F2}m" + exact,
+                    LogLine($"[CROSS] P1 at t={t:F2}s (wall {wallClock}) | carDist={carDistance:F1}m | speed={speed:F1} km/h | pedDistance={pedestrianPairDistance:F2}m",
                             p1Pos, p2Pos);
                 }
             }
@@ -434,8 +417,7 @@ public class CarMovement : MonoBehaviour
                     p2Crossed = true;
                     float t = Time.time - startTime;
                     string wallClock = System.DateTime.UtcNow.AddHours(2f).ToString("HH:mm:ss");
-                    string exact = $" | t_exact={ExactCrossTime(t, lastRelX2.Value, relX2):F3}s";
-                    LogLine($"[CROSS] P2 at t={t:F2}s (wall {wallClock}) | carDist={carDistance:F1}m | speed={speed:F1} km/h | pedDistance={pedestrianPairDistance:F2}m" + exact,
+                    LogLine($"[CROSS] P2 at t={t:F2}s (wall {wallClock}) | carDist={carDistance:F1}m | speed={speed:F1} km/h | pedDistance={pedestrianPairDistance:F2}m",
                             p1Pos, p2Pos);
                 }
             }
@@ -443,11 +425,57 @@ public class CarMovement : MonoBehaviour
         }
         // ========================================================================================================
 
-        // Yield events (start/stop/resume/end) are logged with exact times by UpdateConstantDecelYield.
+        // ====================== Yield event logging (start/stop/resume/end) ======================
+        float tCar = Time.time - startTime;
+        string wall = System.DateTime.UtcNow.AddHours(2f).ToString("HH:mm:ss");
+
+        // Yield just started this frame
+        if (yielding && !lastYieldingState)
+        {
+            LogLine($"[YIELD_START] t={tCar:F2}s (wall {wall}) | " +
+                    $"carDist={carDistance:F2}m | speed={speed:F2} km/h | " +
+                    $"dP1={pedestrian1_distance:F2}m dP2={pedestrian2_distance:F2}m",
+                    p1Pos, p2Pos);
+            isStopped = false;
+        }
+
+        // While yielding, detect when we actually come to a stop and when we resume
+        if (yielding)
+        {
+            if (!isStopped && speed <= stoppedSpeedKmhThreshold)
+            {
+                isStopped = true;
+                LogLine($"[YIELD_STOP]  t={tCar:F2}s (wall {wall}) | " +
+                        $"carDist={carDistance:F2}m | speed={speed:F2} km/h | " +
+                        $"dP1={pedestrian1_distance:F2}m dP2={pedestrian2_distance:F2}m",
+                        p1Pos, p2Pos);
+            }
+            else if (isStopped && speed > stoppedSpeedKmhThreshold)
+            {
+                isStopped = false;
+                LogLine($"[YIELD_RESUME] t={tCar:F2}s (wall {wall}) | " +
+                        $"carDist={carDistance:F2}m | speed={speed:F2} km/h | " +
+                        $"dP1={pedestrian1_distance:F2}m dP2={pedestrian2_distance:F2}m",
+                        p1Pos, p2Pos);
+            }
+        }
+
+        // Yield just ended this frame
+        if (!yielding && lastYieldingState)
+        {
+            LogLine($"[YIELD_END]   t={tCar:F2}s (wall {wall}) | " +
+                    $"carDist={carDistance:F2}m | speed={speed:F2} km/h | " +
+                    $"dP1={pedestrian1_distance:F2}m dP2={pedestrian2_distance:F2}m",
+                    p1Pos, p2Pos);
+            isStopped = false;
+        }
+
+        // Keep last state for edge detection next tick
+        lastYieldingState = yielding;
     }
 
     /// <summary>
-    /// Main wave coroutine: iterates over yieldArray, resets state,
+    /// Main wave coroutine: iterates over <see cref="yieldArray"/>, resets state,
     /// drives a car per entry, and spaces spawns with audio cues.
     /// </summary>
     IEnumerator Wave()
@@ -478,7 +506,7 @@ public class CarMovement : MonoBehaviour
                         playfabScript.ButtonDataList.Add("(" + (Yield).ToString() + ")"); // Add Yield number to playfab data
                 }
 
-                DriveCar();   // Kick off tweens or manual movement for the current yield mode
+                DriveCar();   // Kick off tweens for the current yield mode
                 carCount += 1;
             }
             else
@@ -517,452 +545,94 @@ public class CarMovement : MonoBehaviour
                 LEDscript.counter = 0;
                 LEDscript.counter2 = 0;
             }
+
+            // Reset yield gate counter for next car
+            counter = 0;
         }
     }
 
     /// <summary>
-    /// Starts spline tweens and wheel rotations for the current Yield mode.
-    /// Non-yield case uses manual movement with a physical speed cap.
+    /// Starts spline tweens and wheel rotations for the current <see cref="Yield"/> mode.
     /// </summary>
     public void DriveCar()
     {
-        // Align trial time with the physics clock, so that the first motion step covers
-        // t = 0 to t = fixedDeltaTime and logged event times are exact.
-        startTime = Time.fixedTime;
-
         if (Yield > 0)
         {
-            StartConstantDecelYield();
-            return;
-        }
+            if (Yield == 1)
+            {
+                // Parameters for yielding to pedestrian 1
+                firstAni = 11f;
+                secDel = 14f;
+                firstDist = 115;
+                secAni = 5f;
+                secDist = 30;
 
+                // Two-segment route
+                FirstTween = Tween.Spline(FirstSpline, myObject, 0, 1, true, firstAni, 0, FirstCurve, Tween.LoopType.None);
+                SecondTween = Tween.Spline(SecondSpline, myObject, 0, 1, true, secAni, secDel, SecondCurve, Tween.LoopType.None);
+
+                // Wheel rotations for both segments
+                WheelSpin0 LF = new WheelSpin0(Lfront, FirstCurve, firstDist, wheelSize); LF.SetupTween(firstAni, 0);
+                WheelSpin0 LR = new WheelSpin0(Lrear, FirstCurve, firstDist, wheelSize);  LR.SetupTween(firstAni, 0);
+                WheelSpin0 RF = new WheelSpin0(Rfront, FirstCurve, firstDist, wheelSize); RF.SetupTween(firstAni, 0);
+                WheelSpin0 RR = new WheelSpin0(Rrear, FirstCurve, firstDist, wheelSize);  RR.SetupTween(firstAni, 0);
+                WheelSpin0 LF2 = new WheelSpin0(Lfront, FirstCurve, secDist, wheelSize);  LF2.SetupTween(secAni, secDel);
+                WheelSpin0 LR2 = new WheelSpin0(Lrear, FirstCurve, secDist, wheelSize);   LR2.SetupTween(secAni, secDel);
+                WheelSpin0 RF2 = new WheelSpin0(Rfront, FirstCurve, secDist, wheelSize);  RF2.SetupTween(secAni, secDel);
+                WheelSpin0 RR2 = new WheelSpin0(Rrear, FirstCurve, secDist, wheelSize);   RR2.SetupTween(secAni, secDel);
+            }
+            if (Yield == 2)
+            {
+                // Parameters for yielding to pedestrian 2
+                firstAni = 12f;
+                secDel = 15f;
+                firstDist = 125;
+
+                secAni = 4f;
+                secDist = 20;
+
+                // Two-segment route
+                ThirdTween  = Tween.Spline(ThirdSpline,  myObject, 0, 1, true, firstAni, 0, FirstCurve,  Tween.LoopType.None);
+                FourthTween = Tween.Spline(FourthSpline, myObject, 0, 1, true, secAni,  secDel, SecondCurve, Tween.LoopType.None);
+
+                // Wheel rotations for both segments
+                WheelSpin0 LF = new WheelSpin0(Lfront, FirstCurve, firstDist, wheelSize); LF.SetupTween(firstAni, 0);
+                WheelSpin0 LR = new WheelSpin0(Lrear, FirstCurve, firstDist, wheelSize);  LR.SetupTween(firstAni, 0);
+                WheelSpin0 RF = new WheelSpin0(Rfront, FirstCurve, firstDist, wheelSize); RF.SetupTween(firstAni, 0);
+                WheelSpin0 RR = new WheelSpin0(Rrear, FirstCurve, firstDist, wheelSize);  RR.SetupTween(firstAni, 0);
+                WheelSpin0 LF2 = new WheelSpin0(Lfront, FirstCurve, secDist, wheelSize);  LF2.SetupTween(secAni, secDel);
+                WheelSpin0 LR2 = new WheelSpin0(Lrear, FirstCurve, secDist, wheelSize);   LR2.SetupTween(secAni, secDel);
+                WheelSpin0 RF2 = new WheelSpin0(Rfront, FirstCurve, secDist, wheelSize);  RF2.SetupTween(secAni, secDel);
+                WheelSpin0 RR2 = new WheelSpin0(Rrear, FirstCurve, secDist, wheelSize);   RR2.SetupTween(secAni, secDel);
+            }
+        }
         if (Yield == 0)
         {
-            // --- Manual movement along FullSpline with speed cap ---
+            // Single full route with fixed duration
+            FullTween = Tween.Spline(FullSpline, myObject, 0, 1, true, Ani, 0, FullCurve, Tween.LoopType.None);
 
-            // Reset manual movement state
-            _fullManualActive = true;
-            _fullT = 0f;
-            _currentSpeedMps = 0f;
-
-            if (FullSpline == null || myObject == null)
-            {
-                Debug.LogError("CarMovement: FullSpline or myObject not assigned, cannot drive non-yield manually.");
-                _fullManualActive = false;
-            }
-            else
-            {
-                // Snap car to start of spline
-                myObject.position = FullSpline.GetPosition(0f);
-                OrientAlongFullSpline(0f);
-            }
-
-            // Keep wheel rotations driven by LeanTween as before
+            // Wheel rotations for full route
             WheelSpin0 LF = new WheelSpin0(Lfront, FullCurve, Dist, wheelSize); LF.SetupTween(Ani, 0);
-            WheelSpin0 LR = new WheelSpin0(Lrear, FullCurve, Dist, wheelSize); LR.SetupTween(Ani, 0);
+            WheelSpin0 LR = new WheelSpin0(Lrear,  FullCurve, Dist, wheelSize); LR.SetupTween(Ani, 0);
             WheelSpin0 RF = new WheelSpin0(Rfront, FullCurve, Dist, wheelSize); RF.SetupTween(Ani, 0);
-            WheelSpin0 RR = new WheelSpin0(Rrear, FullCurve, Dist, wheelSize); RR.SetupTween(Ani, 0);
-
-            // IMPORTANT: do NOT call Tween.Spline for FullSpline here anymore.
+            WheelSpin0 RR = new WheelSpin0(Rrear,  FullCurve, Dist, wheelSize); RR.SetupTween(Ani, 0);
         }
     }
 
     /// <summary>
-    /// Manually advances the car along FullSpline in the non-yield case,
-    /// enforcing a physical speed cap in world space.
+    /// Estimates vehicle speed by sampling the car proxy position over a 0.5s window.
     /// </summary>
-    void UpdateNonYieldMotion()
+    IEnumerator SpeedCalculator()
     {
-        if (!_fullManualActive || FullSpline == null || myObject == null) return;
-
-        float dt = Time.fixedDeltaTime;
-
-        // Convert config values to m/s and m/s^2
-        float maxSpeedMps = maxSpeedKmh / 3.6f;
-        float accelMps2   = accelKmhPerSec / 3.6f;
-
-        // Accelerate toward max speed, but never exceed it
-        _currentSpeedMps = Mathf.MoveTowards(_currentSpeedMps, maxSpeedMps, accelMps2 * dt);
-
-        // Maximum distance we are allowed to move this frame
-        float allowedStep = _currentSpeedMps * dt; // meters
-        if (allowedStep <= 0f) return;
-
-        float remaining = allowedStep;
-
-        // Start from current point on spline
-        Vector3 currentPos = FullSpline.GetPosition(_fullT);
-
-        // Iterate forward along the spline in small param steps,
-        // without ever exceeding allowedStep in total world distance.
-        const int maxIterations = 8;       // safety bound to avoid heavy work per frame
-        const float paramStep   = 0.02f;   // step in spline param space per iteration
-
-        for (int i = 0; i < maxIterations && remaining > 0f && _fullT < 1f; i++)
+        if (WaveStarted)
         {
-            float candidateT = Mathf.Min(_fullT + paramStep, 1f);
-            Vector3 candidatePos = FullSpline.GetPosition(candidateT);
-            float segDist = Vector3.Distance(currentPos, candidatePos);
+            Vector3 position1 = distance_cube.transform.position;
+            yield return new WaitForSeconds(0.5f);
+            Vector3 position2 = distance_cube.transform.position;
 
-            if (segDist < 0.0001f)
-            {
-                // Degenerate segment, just advance param
-                _fullT = candidateT;
-                continue;
-            }
-
-            if (segDist > remaining)
-            {
-                // We cannot go all the way to candidateT this frame without exceeding allowedStep.
-                // Go only part of the way, along the chord between currentPos and candidatePos.
-                float factor = remaining / segDist;
-                Vector3 finalPos = Vector3.Lerp(currentPos, candidatePos, factor);
-                float finalT = Mathf.Lerp(_fullT, candidateT, factor);
-
-                myObject.position = finalPos;
-                OrientAlongFullSpline(finalT);
-
-                _fullT = finalT;
-                remaining = 0f; // we've used up allowedStep
-            }
-            else
-            {
-                // We can safely move to candidateT this iteration.
-                remaining -= segDist;
-                currentPos = candidatePos;
-                _fullT = candidateT;
-
-                myObject.position = currentPos;
-                OrientAlongFullSpline(_fullT);
-            }
-        }
-
-        // If we've reached the end of the spline, stop manual movement.
-        if (_fullT >= 1f)
-        {
-            _fullManualActive = false;
-            _currentSpeedMps = 0f;
-        }
-    }
-
-    // ========================= Constant-deceleration yielding (future experiments) =========================
-
-    /// <summary>
-    /// Sets up constant-deceleration yielding: builds arc-length tables for the stop and
-    /// drive-off splines, computes the braking onset, logs the planned schedule and places
-    /// the car at the start of the stop spline.
-    /// </summary>
-    void StartConstantDecelYield()
-    {
-        _yStopSpline = (Yield == 2) ? ThirdSpline : FirstSpline;
-        _yGoSpline = (Yield == 2) ? FourthSpline : SecondSpline;
-
-        if (_yStopSpline == null || _yGoSpline == null || myObject == null)
-        {
-            Debug.LogError("CarMovement: stop/drive-off spline or myObject not assigned, cannot run constant-deceleration yielding.");
-            _yPhase = YieldPhase.Idle;
-            return;
-        }
-
-        _yStopLut = BuildArcLengthTable(_yStopSpline, out _yStopLength);
-        _yGoLut = BuildArcLengthTable(_yGoSpline, out _yGoLength);
-
-        float vCruise = yieldCruiseSpeedKmh / 3.6f;
-        float aAccel = accelKmhPerSec / 3.6f;
-        float aBrake = yieldDecelerationMps2;
-        float brakeDist = vCruise * vCruise / (2f * aBrake);
-        float accelDist = vCruise * vCruise / (2f * aAccel);
-
-        _yBrakeOnsetS = _yStopLength - brakeDist;
-        _yBrakeDecelMps2 = aBrake;
-        _yS = 0f;
-        _ySpeedMps = 0f;
-        _yStandstillElapsed = 0f;
-        _yPhase = YieldPhase.Approach;
-        yielding = false;
-
-        if (_yBrakeOnsetS < accelDist)
-        {
-            Debug.LogWarning($"CarMovement: stop spline ({_yStopLength:F2} m) is too short to reach {yieldCruiseSpeedKmh:F0} km/h " +
-                             $"and brake at {aBrake:F2} m/s^2 (needs {accelDist + brakeDist:F2} m). Lengthen the spline or start later.");
-        }
-
-        // Planned schedule (s after trial onset), written to the log for checking against the events
-        float tAccel = vCruise / aAccel;
-        float tOnset = tAccel + Mathf.Max(0f, _yBrakeOnsetS - accelDist) / vCruise;
-        float tStop = tOnset + vCruise / aBrake;
-        float tResume = tStop + yieldStandstillS;
-        LogLine($"[YIELD_PLAN] constant deceleration {aBrake:F2} m/s^2 from {yieldCruiseSpeedKmh:F2} km/h | " +
-                $"braking distance={brakeDist:F2}m | stop spline={_yStopLength:F2}m | drive-off spline={_yGoLength:F2}m | " +
-                $"onset t={tOnset:F3}s | stop t={tStop:F3}s | resume t={tResume:F3}s");
-
-        if (tResume > 19f)
-            Debug.LogWarning($"CarMovement: planned drive-off at {tResume:F2} s is later than the 19 s yielding trial length in Wave().");
-
-        PlaceOnSpline(_yStopSpline, 0f);
-    }
-
-    /// <summary>
-    /// Advances constant-deceleration yielding by one physics step. Each phase change is
-    /// found exactly within the step, so braking starts, standstill and drive-off happen at
-    /// the planned distance and time, and events are logged with exact times.
-    /// </summary>
-    void UpdateConstantDecelYield()
-    {
-        if (_yPhase == YieldPhase.Idle || _yPhase == YieldPhase.Done) return;
-
-        float dt = Time.fixedDeltaTime;
-        float tStepStart = Time.time - startTime - dt; // trial time at the start of this step
-        float rem = dt;                                // time left to integrate in this step
-        float vCruise = yieldCruiseSpeedKmh / 3.6f;
-        float aAccel = accelKmhPerSec / 3.6f;
-        float sBefore = _yS;
-        bool onGoSplineBefore = (_yPhase == YieldPhase.DriveOff);
-
-        // Bounded loop: at most one transition per phase within a step
-        for (int guard = 0; guard < 8 && rem > 0f; guard++)
-        {
-            switch (_yPhase)
-            {
-                case YieldPhase.Approach:
-                {
-                    float toOnset = _yBrakeOnsetS - _yS;
-                    if (toOnset <= 0f)
-                    {
-                        BeginBraking(tStepStart + (dt - rem));
-                        break;
-                    }
-                    if (_ySpeedMps < vCruise)
-                    {
-                        // Accelerating toward cruise speed
-                        float tToCruise = (vCruise - _ySpeedMps) / aAccel;
-                        float tau = Mathf.Min(rem, tToCruise);
-                        float d = _ySpeedMps * tau + 0.5f * aAccel * tau * tau;
-                        if (d >= toOnset)
-                        {
-                            float tHit = (-_ySpeedMps + Mathf.Sqrt(_ySpeedMps * _ySpeedMps + 2f * aAccel * toOnset)) / aAccel;
-                            _ySpeedMps += aAccel * tHit;
-                            _yS = _yBrakeOnsetS;
-                            rem -= tHit;
-                            BeginBraking(tStepStart + (dt - rem));
-                        }
-                        else
-                        {
-                            _ySpeedMps = (tau >= tToCruise) ? vCruise : _ySpeedMps + aAccel * tau;
-                            _yS += d;
-                            rem -= tau;
-                        }
-                    }
-                    else
-                    {
-                        // Cruising at constant speed
-                        float tHit = toOnset / _ySpeedMps;
-                        if (tHit <= rem)
-                        {
-                            _yS = _yBrakeOnsetS;
-                            rem -= tHit;
-                            BeginBraking(tStepStart + (dt - rem));
-                        }
-                        else
-                        {
-                            _yS += _ySpeedMps * rem;
-                            rem = 0f;
-                        }
-                    }
-                    break;
-                }
-
-                case YieldPhase.Braking:
-                {
-                    float tToStop = _ySpeedMps / _yBrakeDecelMps2;
-                    if (tToStop <= rem)
-                    {
-                        _ySpeedMps = 0f;
-                        _yS = _yStopLength;
-                        rem -= tToStop;
-                        _yStandstillElapsed = 0f;
-                        _yPhase = YieldPhase.Standstill;
-                        yielding = false;
-                        LogYieldEvent("YIELD_STOP", tStepStart + (dt - rem));
-                        LogYieldEvent("YIELD_END", tStepStart + (dt - rem));
-                    }
-                    else
-                    {
-                        _ySpeedMps -= _yBrakeDecelMps2 * rem;
-                        // Position from the remaining braking distance, so the car stops exactly at the end
-                        _yS = _yStopLength - _ySpeedMps * _ySpeedMps / (2f * _yBrakeDecelMps2);
-                        rem = 0f;
-                    }
-                    break;
-                }
-
-                case YieldPhase.Standstill:
-                {
-                    float need = yieldStandstillS - _yStandstillElapsed;
-                    if (need <= rem)
-                    {
-                        rem -= need;
-                        _yStandstillElapsed = yieldStandstillS;
-                        _yPhase = YieldPhase.DriveOff;
-                        _yS = 0f;
-                        LogYieldEvent("YIELD_RESUME", tStepStart + (dt - rem));
-                    }
-                    else
-                    {
-                        _yStandstillElapsed += rem;
-                        rem = 0f;
-                    }
-                    break;
-                }
-
-                case YieldPhase.DriveOff:
-                {
-                    float tToCruise = Mathf.Max(0f, (vCruise - _ySpeedMps) / yieldDriveOffAccelMps2);
-                    float tau = Mathf.Min(rem, tToCruise);
-                    _yS += _ySpeedMps * tau + 0.5f * yieldDriveOffAccelMps2 * tau * tau;
-                    _ySpeedMps = (tau >= tToCruise) ? vCruise : _ySpeedMps + yieldDriveOffAccelMps2 * tau;
-                    _yS += _ySpeedMps * (rem - tau);
-                    rem = 0f;
-
-                    if (_yS >= _yGoLength)
-                    {
-                        _yS = _yGoLength;
-                        _yPhase = YieldPhase.Done;
-                    }
-                    break;
-                }
-
-                default:
-                    rem = 0f;
-                    break;
-            }
-        }
-
-        // Place the car and spin the wheels by the distance travelled in this step
-        bool onGoSpline = (_yPhase == YieldPhase.DriveOff || _yPhase == YieldPhase.Done);
-        if (onGoSpline)
-            PlaceOnSpline(_yGoSpline, ArcLengthToT(_yGoLut, _yS));
-        else
-            PlaceOnSpline(_yStopSpline, ArcLengthToT(_yStopLut, _yS));
-
-        float travelled = (onGoSpline == onGoSplineBefore)
-            ? _yS - sBefore
-            : (_yStopLength - sBefore) + _yS; // switched splines in this step
-        SpinWheels(travelled);
-    }
-
-    /// <summary>
-    /// Switches to the braking phase. At cruise speed the deceleration is exactly
-    /// yieldDecelerationMps2; if the car has not reached cruise speed (spline too short),
-    /// the deceleration is adjusted so that it still stops at the end of the stop spline.
-    /// </summary>
-    void BeginBraking(float tEvent)
-    {
-        float remaining = _yStopLength - _yS;
-        _yBrakeDecelMps2 = yieldDecelerationMps2;
-        if (Mathf.Abs(_ySpeedMps - yieldCruiseSpeedKmh / 3.6f) > 0.01f && remaining > 0.01f)
-        {
-            _yBrakeDecelMps2 = _ySpeedMps * _ySpeedMps / (2f * remaining);
-            Debug.LogWarning($"CarMovement: braking started at {_ySpeedMps * 3.6f:F2} km/h, deceleration set to {_yBrakeDecelMps2:F2} m/s^2.");
-        }
-        _yPhase = YieldPhase.Braking;
-        yielding = true; // starts the yielding eHMI animation, as in the original setup
-        LogYieldEvent("YIELD_START", tEvent);
-    }
-
-    /// <summary>Logs a yield event with its exact trial time and the car state.</summary>
-    void LogYieldEvent(string tag, float tEvent)
-    {
-        string wall = System.DateTime.UtcNow.AddHours(2f).ToString("HH:mm:ss");
-        Vector3 p1Pos = conditionScript != null ? conditionScript.p1_object.transform.position : Vector3.zero;
-        Vector3 p2Pos = conditionScript != null ? conditionScript.p2_object.transform.position : Vector3.zero;
-        LogLine($"[{tag}] t={tEvent:F3}s (wall {wall}) | speed={_ySpeedMps * 3.6f:F2} km/h | " +
-                $"decel={_yBrakeDecelMps2:F2} m/s^2 | splineS={_yS:F2}m",
-                p1Pos, p2Pos);
-    }
-
-    /// <summary>
-    /// Trial time at which the car passed a pedestrian, by linear interpolation of the signed
-    /// X difference between the previous and the current physics step.
-    /// </summary>
-    float ExactCrossTime(float tNow, float lastRel, float rel)
-    {
-        float span = Mathf.Abs(lastRel) + Mathf.Abs(rel);
-        if (span < 1e-6f) return tNow;
-        return tNow - Time.fixedDeltaTime * Mathf.Abs(rel) / span;
-    }
-
-    /// <summary>Cumulative arc length (m) of a spline at t = i / ArcLutSteps.</summary>
-    float[] BuildArcLengthTable(Spline spline, out float length)
-    {
-        float[] lut = new float[ArcLutSteps + 1];
-        Vector3 prev = spline.GetPosition(0f);
-        lut[0] = 0f;
-        for (int i = 1; i <= ArcLutSteps; i++)
-        {
-            Vector3 p = spline.GetPosition((float)i / ArcLutSteps);
-            lut[i] = lut[i - 1] + Vector3.Distance(prev, p);
-            prev = p;
-        }
-        length = lut[ArcLutSteps];
-        return lut;
-    }
-
-    /// <summary>Spline parameter t for a given arc length s, using the arc-length table.</summary>
-    float ArcLengthToT(float[] lut, float s)
-    {
-        if (s <= 0f) return 0f;
-        if (s >= lut[ArcLutSteps]) return 1f;
-        int lo = 0, hi = ArcLutSteps;
-        while (hi - lo > 1)
-        {
-            int mid = (lo + hi) / 2;
-            if (lut[mid] < s) lo = mid; else hi = mid;
-        }
-        float seg = lut[hi] - lut[lo];
-        float f = seg > 1e-6f ? (s - lut[lo]) / seg : 0f;
-        return (lo + f) / ArcLutSteps;
-    }
-
-    /// <summary>Places the car at t on a spline, facing along the spline.</summary>
-    void PlaceOnSpline(Spline spline, float t)
-    {
-        Vector3 pos = spline.GetPosition(t);
-        myObject.position = pos;
-
-        // Look slightly ahead (or behind at the end) to get the driving direction
-        Vector3 dir = (t < 0.999f)
-            ? spline.GetPosition(Mathf.Min(t + 0.001f, 1f)) - pos
-            : pos - spline.GetPosition(t - 0.001f);
-        if (dir.sqrMagnitude > 1e-8f)
-            myObject.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
-    }
-
-    /// <summary>Rotates the wheels to match the distance travelled (m).</summary>
-    void SpinWheels(float distance)
-    {
-        if (distance <= 0f) return;
-        float deg = distance / (Mathf.PI * wheelSize) * 360f;
-        foreach (GameObject w in new[] { Lfront, Lrear, Rfront, Rrear })
-            if (w != null) w.transform.Rotate(Vector3.right, -deg, Space.Self);
-    }
-
-    /// <summary>
-    /// Orients the car so its forward vector follows the spline tangent at t.
-    /// </summary>
-    void OrientAlongFullSpline(float t)
-    {
-        if (FullSpline == null || myObject == null) return;
-
-        float aheadT = Mathf.Min(t + 0.01f, 1f);
-        Vector3 pos      = FullSpline.GetPosition(t);
-        Vector3 posAhead = FullSpline.GetPosition(aheadT);
-
-        Vector3 dir = (posAhead - pos).normalized;
-        if (dir.sqrMagnitude > 0.0001f)
-        {
-            myObject.position = pos; // ensure we're exactly on the spline
-            myObject.rotation = Quaternion.LookRotation(dir, Vector3.up);
+            // Convert m/0.5s to m/s (×2) then to km/h (×3.6)
+            float distance = Vector3.Distance(position1, position2);
+            speed = distance * 2 * 3.6f;
         }
     }
 
@@ -991,6 +661,10 @@ public class CarMovement : MonoBehaviour
         /// <summary>
         /// Constructs a wheel rotation helper.
         /// </summary>
+        /// <param name="trans">Wheel GameObject.</param>
+        /// <param name="curve">Easing curve.</param>
+        /// <param name="dist">Linear distance for this segment (m).</param>
+        /// <param name="wheel">Wheel diameter (m).</param>
         public WheelSpin0(GameObject trans, AnimationCurve curve, float dist, float wheel)
         {
             Wheel = trans; myAnimation = curve; Distance = dist; WheelDiameter = wheel;
@@ -999,6 +673,8 @@ public class CarMovement : MonoBehaviour
         /// <summary>
         /// Schedules a LeanTween rotateAroundLocal to spin the wheel the appropriate amount.
         /// </summary>
+        /// <param name="duration">Tween duration (seconds).</param>
+        /// <param name="delay">Delay before starting (seconds).</param>
         public void SetupTween(float duration, float delay)
         {
             // Convert linear distance to rotation degrees around local X
