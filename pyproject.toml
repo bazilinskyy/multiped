@@ -1,7 +1,7 @@
 [project]
 name = "multiped"
 version = "0.1.0"
-description = "Add your description here"
+description = "Analysis code and VR environment for a study of perceived crossing risk in multipedestrian encounters with automated vehicles"
 readme = "README.md"
 requires-python = "==3.9.11"
 dependencies = [

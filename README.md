@@ -1,195 +1,328 @@
-# Multi-pedestrian interaction with automated vehicle
-Framework for the analysis of crossing behaviour in the interaction between multiple pedestrians and an automated vehicle, from the perspective of one of the pedestrians using a crowdsourcing approach.
+# Perceived crossing risk in multipedestrian encounters with automated vehicles
+
+[![Python](https://img.shields.io/badge/python-3.9.11-blue.svg)](https://www.python.org/downloads/release/python-3911/)
+[![Package manager: uv](https://img.shields.io/badge/package%20manager-uv-green)](https://docs.astral.sh/uv/)
+[![Unity](https://img.shields.io/badge/Unity-2022.3.5f1-black)](https://unity.com/releases/editor/whats-new/2022.3.5)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-lightgrey.svg)](LICENSE)
+
+This repository contains the virtual reality (VR) environment and the analysis code of the study
+
+> **Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration**
+> Md Shadab Alam, Debargha Dey, Marieke H. Martens and Pavlo Bazilinskyy
+> *Journal of Transportation Safety & Security* (accepted, in press)
+
+Pedestrians often wait at the kerb next to other people, but most research on how automated vehicles (AVs) communicate with pedestrians has studied one pedestrian at a time. With two pedestrians, it may be unclear which one a stopping vehicle, or its external human–machine interface (eHMI), is responding to. In this VR experiment, 50 participants stood next to a virtual pedestrian (the *avatar*) while an AV approached, and held a trigger whenever starting to cross felt unsafe.
+
+<p align="center">
+  <img src="media/trial_yielding_ehmi.gif" alt="Schematic animation of a yielding trial with the eHMI on" width="90%">
+</p>
+
+Plot figures in this README are clickable: each one opens an interactive version of the figure.
+
+## Contents
+
+- [Citation](#citation)
+- [The study at a glance](#the-study-at-a-glance)
+- [The experiment](#the-experiment)
+- [Main results](#main-results)
+- [Data](#data)
+- [Running the analysis](#running-the-analysis)
+- [VR environment (Unity)](#vr-environment-unity)
+- [Repository structure](#repository-structure)
+- [All figures](#all-figures)
+- [Authors and contact](#authors-and-contact)
 
 ## Citation
-If you use the simulator for academic work please cite the following papers:
 
->  Alam, M. S., Dey, D., Martens, M.H., & Bazilinskyy, P. (2026). You’ll never walk alone: Inter-pedestrian distance, eHMIs, and crossing decisions in virtual reality.
+If you use the code, the VR environment or the data, please cite the paper:
 
+> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (in press). Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration. *Journal of Transportation Safety & Security*.
 
-## Getting started
-[![Python Version](https://img.shields.io/badge/python-3.9.11-blue.svg)](https://www.python.org/downloads/release/python-3919/)
-[![Package Manager: uv](https://img.shields.io/badge/package%20manager-uv-green)](https://docs.astral.sh/uv/)
+```bibtex
+@article{alam_perceived_crossing_risk,
+  author  = {Alam, Md Shadab and Dey, Debargha and Martens, Marieke H. and Bazilinskyy, Pavlo},
+  title   = {Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, {eHMI}, and pedestrian configuration},
+  journal = {Journal of Transportation Safety \& Security},
+  year    = {in press}
+}
+```
 
-Tested with **Python 3.9.11** and the [`uv`](https://docs.astral.sh/uv/) package manager.  
-Follow these steps to set up the project.
+The DOI will be added here once the paper is published.
 
-**Step 1:** Install `uv`. `uv` is a fast Python package and environment manager. Install it using one of the following methods:
+## The study at a glance
 
-**macOS / Linux (bash/zsh):**
+| | |
+|---|---|
+| **Participants** | 50 (28 male, 21 female, 1 undisclosed; mean age 28.30 years, SD = 7.30); 2,000 main trials, none excluded |
+| **Design** | 2 × 2 × 2 × 5 within-participant: vehicle yielding (yielding, non-yielding) × eHMI (off, on) × pedestrian configuration (avatar first, participant first) × distance between the pedestrians (2, 4, 6, 8, 10 m) |
+| **Trials** | 2 practice trials, then 40 main trials (each condition once) in a different random order for each participant |
+| **Main measure** | Perceived crossing risk: the percentage of the last 5 s before the AV passed the participant during which the participant held the trigger (felt it was unsafe to start crossing) |
+| **Other measures** | Head orientation, three ratings after each trial (Q1–Q3, 0–100) and pre- and post-experiment questionnaires |
+| **Apparatus** | Meta Quest 3 head-mounted display and controller, Unity 2022.3.5f1, head and trigger data recorded at 50 Hz |
+
+## The experiment
+
+### The virtual street
+
+The VR environment was adapted from the open-source simulator of [Dey et al. (2021)](https://doi.org/10.1145/3409118.3475129). The AV (a Toyota Prius model) approached from the participant's left along the kerb-side lane.
+
+<p align="center">
+  <img src="media/participant.jpg" alt="Participant wearing the Meta Quest 3 in the laboratory" height="300">
+  &nbsp;
+  <img src="media/street_view.jpg" alt="View of the virtual street with the two pedestrians and the AV" height="300">
+</p>
+<p align="center"><em>Left: a participant with the Meta Quest 3 and controller. Right: the virtual street, with a yielding AV without an eHMI stopped in front of the first pedestrian.</em></p>
+
+<p align="center">
+  <img src="media/street_top_view.png" alt="Top view of the virtual street with the AV path, braking onset and stopping position" width="85%">
+</p>
+<p align="center"><em>Top view: where the AV, the participant and the avatar started (here 6 m apart). The yellow line is the AV's path. In yielding trials, the AV began braking 43 m before the first pedestrian and stopped 3 m before them.</em></p>
+
+### The eHMI
+
+The eHMI was a cyan light bar (RGB 0, 255, 255) on the front bumper. In non-yielding trials it was lit steadily. In yielding trials it switched to an animation moving inwards from both ends when braking began, kept animating while the AV slowed down and stood still, and returned to steady cyan when the AV drove off. When the eHMI was off, the light bar stayed dark.
+
+<p align="center">
+  <img src="media/ehmi_steady.png" alt="Steady cyan eHMI" width="42%">
+  &nbsp;
+  <img src="media/ehmi_yielding.png" alt="Yielding eHMI animation moving inwards" width="42%">
+</p>
+<p align="center"><em>Left: steady light bar (driving). Right: animation moving inwards from both ends (yielding).</em></p>
+
+### Pedestrian configurations
+
+The participant stood either first in the AV's path, with the avatar further along the road (**participant first, PF**), or second, behind the avatar (**avatar first, AF**). In yielding trials, the AV always braked and stopped relative to the first position, so in PF trials it stopped in front of the participant and in AF trials in front of the avatar.
+
+<p align="center">
+  <img src="media/configurations.png" alt="The two pedestrian configurations seen from above" width="80%">
+</p>
+
+### What happens in a trial
+
+The AV followed the same scripted motion in every trial with the same vehicle behaviour, so all vehicle events happened at fixed times (seconds after the start of the trial):
+
+| Event | Non-yielding | Yielding |
+|---|---|---|
+| Braking onset (43 m before the first position) | – | 5.76 |
+| Standstill (3 m before the first position) | – | 11.00 |
+| Drive-off | – | 14.00 |
+| AV passes the first position | 9.58 | 14.92 |
+| AV passes the second position, *d* = 2 / 4 / 6 / 8 / 10 m | 9.72 / 9.86 / 10.00 / 10.14 / 10.28 | 15.20 / 15.36 / 15.50 / 15.64 / 15.80 |
+
+In non-yielding trials, the AV did not slow down and passed the pedestrians at 50 km/h. In yielding trials, it covered the 40 m between braking onset and standstill in 5.24 s, stood still for 3.00 s and then drove off. The animations below show both behaviours with the eHMI on (participant first, 8 m between the pedestrians). They are schematic illustrations based on these event times, not recordings from the simulator.
+
+<p align="center">
+  <img src="media/trial_yielding_ehmi.gif" alt="Schematic animation of a yielding trial with the eHMI on" width="90%">
+  <br><em>Yielding AV with the eHMI on</em>
+</p>
+<p align="center">
+  <img src="media/trial_non_yielding_ehmi.gif" alt="Schematic animation of a non-yielding trial with the eHMI on" width="90%">
+  <br><em>Non-yielding AV with the eHMI on</em>
+</p>
+
+### Procedure
+
+Participants held the trigger whenever they felt it was not safe to start crossing and released it when they felt safe, as often as they wished. They were told to stay on the pavement, and the avatar never left the kerb. After each trial, they answered three questions on 0–100 sliders:
+
+- **Q1:** How much did the behaviour of the other pedestrian influence your decision to cross the road?
+- **Q2:** How much did the distance between you and the other pedestrian affect your decision to cross the road?
+- **Q3:** How well did you understand the intention of the vehicle?
+
+<p align="center">
+  <img src="media/procedure.png" alt="Procedure of the experiment" width="85%">
+</p>
+
+## Main results
+
+- **Yielding:** perceived crossing risk was lower when the AV yielded, by 38.71 to 52.66 percentage points.
+- **eHMI:** the eHMI reduced perceived crossing risk only when the AV yielded, and clearly so only when the participant stood first (9.32 percentage points; 4.34 percentage points and not significant when the avatar stood first). The direct test of this difference between the configurations was only weakly supported.
+- **Configuration:** with a yielding AV and no eHMI, perceived crossing risk was 7.96 percentage points higher when the participant stood first.
+- **Distance:** the distance between the pedestrians had no consistent effect.
+
+eHMIs should therefore be evaluated with a clear vehicle movement and in situations where the AV could be responding to more than one pedestrian. See the paper for the full statistical analysis.
+
+[![perceived_crossing_risk](figures/perceived_unsafety_common_window_full_factorial.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/perceived_unsafety_common_window_full_factorial.html)
+*Perceived crossing risk in the five seconds before the AV passed the participant, by distance between the pedestrians, vehicle yielding, eHMI and pedestrian configuration. Points are means of the participants' percentages; error bars are 95% confidence intervals across participants.*
+
+[![head_heading](figures/head_heading_event_aligned_95ci.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/head_heading_event_aligned_95ci.html)
+*Head turn to the left or right relative to the moment the AV passed the participant (time zero). Lines are participant means averaged over eHMI and distance; shaded areas are 95% confidence intervals across participants. Negative values mean that the head turned to the left, towards the approaching AV. Markers along the bottom of each panel show the 100-ms bins in which a paired t-test comparing PF with AF trials gave an uncorrected p < 0.001.*
+
+[![q1](figures/behaviour_of_the_other_pedestrian.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/behaviour_of_the_other_pedestrian.html)
+*Q1 (influence of the other pedestrian's behaviour) by vehicle yielding, eHMI and pedestrian configuration.*
+
+[![q2](figures/distance_between_pedestrian.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/distance_between_pedestrian.html)
+*Q2 (influence of the distance between the pedestrians) by vehicle yielding, eHMI and pedestrian configuration.*
+
+[![q3](figures/intention_of_the_vehicle.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/intention_of_the_vehicle.html)
+*Q3 (understanding of the vehicle's intention) by vehicle yielding, eHMI and pedestrian configuration.*
+
+## Data
+
+The anonymised participant data, the questionnaires, the information given to participants and a copy of the code are available at:
+
+**[Dropbox: multiped study materials](https://www.dropbox.com/scl/fo/4pphss4roc9stcue0904o/AN76AaVvkSZHDkR4rW9_xvs?rlkey=sfnc6k4neajka793zxlw845wx)**
+
+The download contains:
+
+| Path | Content |
+|---|---|
+| `data/participant_response/Participant_<n>/` | One folder per participant: one CSV per trial (`baseline_1.csv`, `baseline_2.csv` for the practice trials, `video_1.csv` … `video_40.csv` for the main trials) with HMD, eye, controller and trigger data, plus the participant's trial order and Q1–Q3 answers |
+| `data/intake-questionnaire.csv` | Pre-experiment questionnaire |
+| `data/post-questionnaire.csv` | Post-experiment questionnaire |
+| `instructions to participants.pdf`, `intake questionnaire.pdf`, `post-experiment questionnaire.pdf` | Study materials |
+
+`mapping.csv` in this repository describes the 42 trials (`baseline_1`, `baseline_2`, `video_1` … `video_40`): vehicle yielding (`yielding`), eHMI (`eHMIOn`), distance level (`distPed`, 1–5 = 2–10 m), configuration (`camera`: 0 = avatar first, 1 = participant first) and the vehicle events logged by the simulator.
+
+## Running the analysis
+
+The code was tested with **Python 3.9.11** and the [`uv`](https://docs.astral.sh/uv/) package manager.
+
+**1. Install `uv`**
+
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-**Windows (PowerShell):**
-```powershell
-irm https://astral.sh/uv/install.ps1 | iex
-```
+On Windows (PowerShell): `irm https://astral.sh/uv/install.ps1 | iex`. If you already have Python and pip: `pip install uv`.
 
-**Alternative (if you already have Python and pip):**
+**2. Clone the repository and install the dependencies**
+
 ```bash
-pip install uv
-```
-
-**Step 2:** Fix permissions (if needed):t
-
-Sometimes `uv` needs to create a folder under `~/.local/share/uv/python` (macOS/Linux) or `%LOCALAPPDATA%\uv\python` (Windows).  
-If this folder was created by another tool (e.g. `sudo`), you may see an error like:
-```lua
-error: failed to create directory ... Permission denied (os error 13)
-```
-
-To fix it, ensure you own the directory:
-
-### macOS / Linux
-```bash
-mkdir -p ~/.local/share/uv
-chown -R "$(id -un)":"$(id -gn)" ~/.local/share/uv
-chmod -R u+rwX ~/.local/share/uv
-```
-
-### Windows
-```powershell
-# Create directory if it doesn't exist
-New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\uv"
-
-# Ensure you (the current user) own it
-# (usually not needed, but if permissions are broken)
-icacls "$env:LOCALAPPDATA\uv" /grant "$($env:UserName):(OI)(CI)F"
-```
-
-**Step 3:** After installing, verify:
-```bash
-uv --version
-```
-
-**Step 4:** Clone the repository:
-```command line
 git clone https://github.com/bazilinskyy/multiped
 cd multiped
-```
-
-**Step 5:** Ensure correct Python version. If you don’t already have Python 3.9.11 installed, let `uv` fetch it:
-```command line
 uv python install 3.9.11
-```
-The repo should contain a .python-version file so `uv` will automatically use this version.
-
-**Step 6:** Create and sync the virtual environment. This will create **.venv** in the project folder and install dependencies exactly as locked in **uv.lock**:
-```command line
 uv sync --frozen
 ```
 
-**Step 7:** Activate the virtual environment:
+`uv sync` creates `.venv` in the project folder and installs the exact versions in `uv.lock`.
 
-**macOS / Linux (bash/zsh):**
+**3. Download the data** from the [Dropbox link](#data) and note where you saved it.
+
+**4. Create a `config` file.** Copy `default.config` to a file called `config` in the repository folder and set the paths to the data:
+
+```json
+"data": "<download folder>/data/participant_response",
+"intake_questionnaire": "<download folder>/data/intake-questionnaire.csv",
+"post_experiment_questionnaire": "<download folder>/data/post-questionnaire.csv",
+```
+
+If there is no `config` file, `default.config` is used.
+
+**5. Run the analysis**
+
 ```bash
-source .venv/bin/activate
+uv run python analysis.py
 ```
 
-**Windows (PowerShell):**
-```powershell
-.\.venv\Scripts\Activate.ps1
+The first run reads all participant files and saves them to a cache (`processed_data_cache`), so later runs are much faster. Statistics are written to `_output/statistics/` and figures to `figures/` (PNG, EPS and interactive HTML).
+
+### Configuration
+
+| Parameter | Meaning |
+|---|---|
+| `mapping` | CSV file describing the trials (`mapping.csv`) |
+| `data` | Folder with one subfolder per participant |
+| `intake_questionnaire`, `post_experiment_questionnaire` | Questionnaire CSV files |
+| `output` | Folder for statistics and intermediate files (`_output`) |
+| `figures` | Folder for the final figures (`figures`) |
+| `processed_data_cache` | Pickle file with all processed participant data; later runs read only this file unless `always_analyse` is true |
+| `always_analyse` | If true, ignore the cache and process the raw data again |
+| `primary_trigger_threshold` | Trigger value above which a sample counts as unsafe in the main analysis (0.1); it must also be listed in `trigger_threshold` |
+| `trigger_threshold` | All thresholds analysed (0.05, 0.1 and 0.5; the others are robustness checks) |
+| `kp_resolution` | Bin width (ms) of the trigger data (100) |
+| `yaw_resolution` | Bin width (ms) of the head-orientation data (100) |
+| `smoothen_signal`, `freq`, `mincutoff`, `beta` | Settings of the One Euro filter used to smooth the head-orientation signal |
+| `participant_bootstrap_resamples`, `participant_bootstrap_seed`, `participant_bootstrap_minimum_success_rate` | Settings of the participant bootstrap of the main model (2,000 resamples) |
+| `p_value` | Significance threshold for the exploratory pointwise tests (0.001) |
+| `plotly_template`, `font_family`, `font_size` | Appearance of the figures |
+| `open_figures_in_browser` | If true, every saved figure is also opened in a browser |
+
+### Vehicle event times
+
+The AV's motion was the same in every trial with the same vehicle behaviour, so the vehicle events happened at fixed times. The event times logged in `mapping.csv` scatter slightly because the simulator sampled the AV's speed only every 0.5 s and checked passages once per 20-ms physics step. Before any analysis, `human_analysis/utils/vehicle_events.py` therefore replaces them with the fixed schedule in the [table above](#what-happens-in-a-trial) (braking onset 5.76 s, standstill 11.00 s, drive-off 14.00 s, passage of the first position 9.58 s or 14.92 s). All analysis windows are based on these times.
+
+### Main outputs in `_output/statistics/`
+
+| File | Content |
+|---|---|
+| `common_window_primary_*` | Main model of perceived crossing risk (marginal binomial model with participant-clustered standard errors), predicted values, contrasts and term-wise Wald tests |
+| `common_window_primary_participant_bootstrap_*` | Participant bootstrap of the main model |
+| `common_window_participant_level_paired_contrasts.csv`, `common_window_trial_level_vs_primary_contrasts.csv` | Robustness checks that do not treat the 100-ms bins as independent |
+| `common_window_animation_exposure_learning_*` | Learning analysis based on the number of earlier yielding-eHMI trials |
+| `*_window_participant_first_*` | Analyses of yielding participant-first trials in windows linked to braking onset, standstill and drive-off |
+| `rating_models_random_intercept_coefficients.csv` | Linear mixed models of Q1–Q3 |
+| `presentation_order_*` | Spread of the conditions over the random trial order |
+| `vehicle_event_timing_summary.csv` | The vehicle event schedule used in the analyses, next to the raw simulator log |
+
+## VR environment (Unity)
+
+The Unity project is in [`multiped-unity/`](multiped-unity). Open it with **Unity 2022.3.5f1**; the experiment scene is `Assets/Scenes/Environment.unity`, and the AV motion, the eHMI and the event log are controlled by `Assets/Prefabs/Sander Assets/Scripts/CarMovement.cs`. The experiment ran on a Windows PC with the Meta Quest 3 connected through Meta Quest Link.
+
+> [!IMPORTANT]
+> **Which version of the car script was used in the experiment?** All data were collected (December 2024 to November 2025) with the original vehicle motion of the simulator of Dey et al. (2021). After data collection, `CarMovement.cs` was changed for future studies: the non-yielding AV now starts from standstill and keeps exactly 50 km/h, and the yielding AV brakes at a constant 2.4 m/s². These later changes were **not** used in this study. To run the environment exactly as in the experiment, check out commit [`6a9e738`](https://github.com/bazilinskyy/multiped/tree/6a9e738):
+>
+> ```bash
+> git checkout 6a9e738 -- "multiped-unity/Assets/Prefabs/Sander Assets/Scripts/CarMovement.cs"
+> ```
+
+## Repository structure
+
+```
+multiped/
+├── analysis.py              # Entry point: runs the whole analysis
+├── human_analysis/          # Analysis package
+│   ├── advanced_statistics/ # Main model, robustness checks, learning, rating models
+│   ├── head_heading/        # Head-orientation features
+│   ├── helper_parts/        # Reading the trial files, trigger and head data, plots
+│   ├── plotting/            # Figure helpers
+│   └── utils/               # Including the vehicle event schedule (vehicle_events.py)
+├── common.py, custom_logger.py, logmod.py, helper.py, stats.py, processed_cache.py
+├── mapping.csv              # Description of the 42 trials and the simulator's event log
+├── default.config           # Default settings (copy to `config` and edit)
+├── figures/                 # Figures (PNG, EPS and interactive HTML)
+├── media/                   # Images and animations used in this README (make_gifs.py draws the animations)
+├── multiped-unity/          # Unity project of the VR environment
+├── pyproject.toml, uv.lock  # Python dependencies
+└── LICENSE
 ```
 
-**Windows (cmd.exe):**
-```bat
-.\.venv\Scripts\activate.bat
-```
+## All figures
 
-**Step 8:** Ensure that dataset are present. Place required datasets (including **mapping.csv**) into the **data/** directory:
+Click a figure to open its interactive version. AF = avatar first, participant second; PF = participant first, avatar second.
 
+<details>
+<summary><b>Perceived crossing risk: other views and exploratory analyses</b></summary>
 
-**Step 9:** Run the code:
-```command line
-python3 analysis.py
-```
+[![crossing_risk_legend_yielding](figures/crossing_risk_full_factorial_legend_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_full_factorial_legend_yielding.html)
+Perceived crossing risk by distance, with vehicle yielding in the legend and panels for eHMI and configuration.
 
-## Configuration of project
-Configuration of the project needs to be defined in `multiped/config`. Please use the `default.config` file for the required structure of the file. If no custom config file is provided, `default.config` is used. The config file has the following parameters:
-* `mapping`: CSV file that contains all data found in the videos.
-* `plotly_template`: Template used to make graphs in the analysis.
-* `output`: Directory where analysis results and intermediate output files will be saved.
-* `figures`: Directory where final figures and plots are stored.
-* `data`: Directory containing all raw and processed data files used in the analysis.
-* `intake_questionnaire`: CSV file containing participant responses from the intake (pre-experiment) questionnaire.
-* `post_experiment_questionnaire`: CSV file containing participant responses from the post-experiment questionnaire.
-* `always_analyse`: Boolean toggle indicating whether existing cached analysis outputs should be ignored and regenerated.
-* `trigger_threshold`: List of trigger thresholds used to binarise the pressure-sensitive controller trigger. Samples greater than the threshold are coded as unsafe, and samples at or below the threshold are coded as safe/no unsafe response.
-* `compare_trial`: Reference trial against which all other trials are compared during t-tests in the analysis.
-* `kp_resolution`: Time bin size, in milliseconds, used for storing keypress data, which controls the resolution of keypress event logs.
-* `yaw_resolution`: Time bin size, in milliseconds, used for storing yaw (head rotation) data, controlling the resolution of HMD orientation data.
-* `smoothen_signal`:  Boolean toggle to enable or disable signal smoothing for data analysis.
-* `freq`: Frequency parameter used by the One Euro Filter for signal smoothing.
-* `mincutoff`: Minimum cutoff frequency for the One Euro Filter.
-* `beta`: Beta value controlling the speed-versus-smoothness tradeoff in the One Euro Filter.
-* `font_family`: Font family to be used in all generated figures for visual consistency.
-* `font_size`: Font size to be applied to all text in generated figures.
-* `p_value`: p-value threshold to be used for statistical significance testing (e.g., in t-tests).
-* `processed_data_cache`: Pickle file holding all processed participant data; later runs read only this file unless `always_analyse` is true.
-* `primary_trigger_threshold`: Trigger threshold used for the primary analysis; it must also appear in `trigger_threshold`.
-* `participant_bootstrap_resamples`, `participant_bootstrap_seed`, `participant_bootstrap_minimum_success_rate`: Settings of the participant-level bootstrap of the primary model.
-* `open_figures_in_browser`: Boolean toggle; when true, every saved Plotly figure is also opened in a browser tab.
+[![crossing_risk_legend_eHMI](figures/crossing_risk_full_factorial_legend_eHMI.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_full_factorial_legend_eHMI.html)
+Perceived crossing risk by distance, with the eHMI in the legend and panels for vehicle yielding and configuration.
 
-### Vehicle event schedule
-The AV followed one scripted trajectory per vehicle behaviour, so vehicle event times are constant across trials. `human_analysis/utils/vehicle_events.py` replaces the scattered per-condition times in `mapping.csv` (logged with a 0.5-s speed estimate and 20-ms physics steps) with this schedule before any analysis: braking onset 5.76 s, standstill 11.00 s, drive-off 14.00 s, and passage of the first roadside position 9.58 s (non-yielding) or 14.92 s (yielding) after trial onset. Cached statistics are recomputed automatically when the schedule changes.
+[![near_minus_far](figures/near_minus_far_crossing_risk_vs_Q123.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/near_minus_far_crossing_risk_vs_Q123.html)
+Differences between near (2–4 m) and far (8–10 m) distances for perceived crossing risk and Q1–Q3, for each combination of vehicle yielding, eHMI and configuration.
 
-### Second-revision analyses
-`human_analysis/advanced_statistics/revision.py` adds the analyses requested in the second review round. They run automatically as part of `analysis.py` and write to `_output/statistics/`:
-* `common_window_primary_interaction_contrasts.csv`: difference between the participant-first and avatar-first eHMI contrasts (clustered and bootstrap intervals).
-* `common_window_participant_level_paired_contrasts.csv` and `common_window_trial_level_vs_primary_contrasts.csv`: sensitivity analyses that do not treat 100-ms bins as independent (paired participant-level contrasts, trial-level fractional logit, binary majority-of-window outcome).
-* `common_window_animation_exposure_learning_*.csv`: learning analysis based on the number of previous yielding-eHMI animation trials.
-* `common_window_primary_term_wise_wald_tests.csv`: joint Wald test of every model term (effect coding).
-* `presentation_order_*.csv`: spread of conditions over the randomised trial order.
-* `vehicle_event_timing_summary.csv`: the vehicle event schedule used by the analyses, with the raw simulator log for comparison.
-* `rating_models_random_intercept_coefficients.csv`: Gaussian random-intercept models for the trial-wise ratings Q1–Q3.
+[![equivalence_near_far](figures/equivalence_near_vs_far_crossing_risk.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/equivalence_near_vs_far_crossing_risk.html)
+Equivalence test of the near (2–4 m) versus far (8–10 m) difference in perceived crossing risk, overall and for each combination of eHMI and configuration.
 
+[![within_between](figures/within_between_crossing_risk_coefficients.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/within_between_crossing_risk_coefficients.html)
+Within-participant and between-participant links between perceived crossing risk and Q1–Q3.
 
+[![trigger_features_distance](figures/trigger_feature_distance_profiles.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/trigger_feature_distance_profiles.html)
+Other trigger measures (peak, area under the curve, number of switches, first-press latency, unsafe proportion) by distance.
 
-[![crossing_risk_vs_Q2_scatter](figures/crossing_risk_vs_Q2_scatter.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_vs_Q2_scatter.html)
-Condition-wise relationship between trigger-based perceived crossing risk and Q2 across all inter-pedestrian distances and experimental factors.
+[![trigger_features_model](figures/trigger_feature_model_coefficients.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/trigger_feature_model_coefficients.html)
+Mixed-model coefficients for the other trigger measures.
 
-[![near_minus_far_crossing_risk_vs_Q123](figures/near_minus_far_crossing_risk_vs_Q123.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/near_minus_far_crossing_risk_vs_Q123.html)
-Near (2–4 m) minus far (8–10 m) differences for perceived crossing risk and Q1–Q3 for each AV behaviour × eHMI status × co-pedestrian visibility context.
+[![heatmap](figures/heatmap.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/heatmap.html)
+Heatmap of the trigger responses by vehicle yielding, eHMI and distance.
 
-[![equivalence_near_far_crossing_risk](figures/equivalence_near_vs_far_crossing_risk.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/equivalence_near_vs_far_crossing_risk.html)
-Equivalence test for the near (2–4 m) versus far (8–10 m) contrast in perceived crossing risk, shown overall and for each AV behaviour × eHMI status × co-pedestrian visibility context.
+</details>
 
-[![within_between_crossing_risk_coefficients](figures/within_between_crossing_risk_coefficients.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/within_between_crossing_risk_coefficients.html)
-Within-participant and between-participant coefficients relating trigger-based perceived crossing risk to Q1, Q2, and Q3.
+<details>
+<summary><b>Trigger responses over time</b></summary>
 
-[![perceived_unsafety_common_window_full_factorial](figures/perceived_unsafety_common_window_full_factorial.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/perceived_unsafety_common_window_full_factorial.html)
-Primary fixed five-second pre-passage perceived-unsafety outcome. Points show participant-level mean percentages across the five inter-pedestrian spacings, split by AV behaviour, conditional eHMI logic, and relative pedestrian order; error bars are between-participant 95% confidence intervals.
-
-[![crossing_risk_full_factorial](figures/crossing_risk_full_factorial.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_full_factorial.html)
-Compatibility export of the primary fixed five-second pre-passage perceived-unsafety figure, retained under the earlier crossing-risk filename.
-
-[![Q2_full_factorial](figures/Q2_full_factorial.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/Q2_full_factorial.html)
-Self-reported distance influence (Q2, 0–100) across inter-pedestrian distance, split by AV behaviour, eHMI status, and co-pedestrian visibility.
-
-[![crossing_risk_full_factorial_legend_yielding](figures/crossing_risk_full_factorial_legend_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_full_factorial_legend_yielding.html)
-Trigger-based perceived crossing risk across inter-pedestrian distance with AV behaviour shown in the legend and facets for eHMI status and co-pedestrian visibility.
-
-[![crossing_risk_full_factorial_legend_eHMI](figures/crossing_risk_full_factorial_legend_eHMI.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_full_factorial_legend_eHMI.html)
-Trigger-based perceived crossing risk across inter-pedestrian distance with eHMI status shown in the legend and facets for AV behaviour and co-pedestrian visibility.
-
-[![Q2_full_factorial_legend_yielding](figures/Q2_full_factorial_legend_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/Q2_full_factorial_legend_yielding.html)
-Q2 across inter-pedestrian distance with AV behaviour shown in the legend and facets for eHMI status and co-pedestrian visibility.
-
-[![Q2_full_factorial_legend_eHMI](figures/Q2_full_factorial_legend_eHMI.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/Q2_full_factorial_legend_eHMI.html)
-Q2 across inter-pedestrian distance with eHMI status shown in the legend and facets for AV behaviour and co-pedestrian visibility.
-
-[![q1_behaviour_of_the_other_pedestrian](figures/behaviour_of_the_other_pedestrian.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/behaviour_of_the_other_pedestrian.html)
-Q1: self-reported influence of the co-pedestrian's behaviour on participants' decision to cross (0–100), split by AV behaviour, eHMI status, and co-pedestrian visibility.
-
-[![q2_distance_between_pedestrians](figures/distance_between_pedestrian.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/distance_between_pedestrian.html)
-Q2: self-reported influence of inter-pedestrian distance on participants' decision to cross (0–100), split by AV behaviour, eHMI status, and co-pedestrian visibility.
-
-[![q3_intention_of_the_vehicle](figures/intention_of_the_vehicle.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/intention_of_the_vehicle.html)
-Q3: self-reported understanding of the vehicle's intention (0–100), split by AV behaviour, eHMI status, and co-pedestrian visibility.
-
-
-### Trigger press from the participant
+Percentage of trials in which the trigger was pressed, over the course of the trial.
 
 [![kp_all_y](figures/kp_all_y.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_all_y.html)
 Yielding trials.
@@ -198,169 +331,196 @@ Yielding trials.
 Non-yielding trials.
 
 [![kp_e1_y](figures/kp_e1_y.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_e1_y.html)
-Yielding trials with eHMI.
-
-[![kp_e1_ny](figures/kp_e1_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_e1_ny.html)
-Non-yielding trials with eHMI.
+Yielding trials, eHMI on.
 
 [![kp_e0_y](figures/kp_e0_y.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_e0_y.html)
-Yielding trials with no eHMI.
+Yielding trials, eHMI off.
+
+[![kp_e1_ny](figures/kp_e1_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_e1_ny.html)
+Non-yielding trials, eHMI on.
 
 [![kp_e0_ny](figures/kp_e0_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_e0_ny.html)
-Non-yielding trials with no eHMI.
-
-[![kp_p1_e1_ny](figures/kp_p1_e1_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p1_e1_ny.html)
-Co-pedestrian visible, eHMI, non-yielding trials.
+Non-yielding trials, eHMI off.
 
 [![kp_p1_e1_y](figures/kp_p1_e1_y.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p1_e1_y.html)
-Co-pedestrian visible, eHMI, yielding trials.
-
-[![kp_p1_e0_ny](figures/kp_p1_e0_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p1_e0_ny.html)
-Co-pedestrian visible, no eHMI, non-yielding trials.
+AF, yielding, eHMI on.
 
 [![kp_p1_e0_y](figures/kp_p1_e0_y.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p1_e0_y.html)
-Co-pedestrian visible, no eHMI, yielding trials.
+AF, yielding, eHMI off.
 
-[![kp_p2_e1_ny](figures/kp_p2_e1_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p2_e1_ny.html)
-Co-pedestrian not visible, eHMI, non-yielding trials.
+[![kp_p1_e1_ny](figures/kp_p1_e1_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p1_e1_ny.html)
+AF, non-yielding, eHMI on.
+
+[![kp_p1_e0_ny](figures/kp_p1_e0_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p1_e0_ny.html)
+AF, non-yielding, eHMI off.
 
 [![kp_p2_e1_y](figures/kp_p2_e1_y.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p2_e1_y.html)
-Co-pedestrian not visible, eHMI, yielding trials.
-
-[![kp_p2_e0_ny](figures/kp_p2_e0_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p2_e0_ny.html)
-Co-pedestrian not visible, no eHMI, non-yielding trials.
+PF, yielding, eHMI on.
 
 [![kp_p2_e0_y](figures/kp_p2_e0_y.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p2_e0_y.html)
-Co-pedestrian not visible, no eHMI, yielding trials.
+PF, yielding, eHMI off.
 
-[![heatmap](figures/heatmap.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/heatmap.html)
-Ratio-based heatmap showing relationships between AV behaviour, eHMI status, and inter-pedestrian distance conditions.
+[![kp_p2_e1_ny](figures/kp_p2_e1_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p2_e1_ny.html)
+PF, non-yielding, eHMI on.
 
-[![trigger_feature_distance_profiles](figures/trigger_feature_distance_profiles.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/trigger_feature_distance_profiles.html)
-Distance profiles for additional trigger-based features, including peak trigger, area under the curve, switch count, first press latency, and unsafe proportion, across the five inter-pedestrian distance levels.
+[![kp_p2_e0_ny](figures/kp_p2_e0_ny.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_p2_e0_ny.html)
+PF, non-yielding, eHMI off.
 
-[![trigger_feature_model_coefficients](figures/trigger_feature_model_coefficients.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/trigger_feature_model_coefficients.html)
-Mixed model coefficients for the additional trigger features as a function of AV behaviour, eHMI status, co-pedestrian visibility, and inter-pedestrian distance.
+</details>
 
+<details>
+<summary><b>Head orientation</b></summary>
 
-### Head movement from the participant
+[![head_heading_passage_summary](figures/head_heading_passage_summary_95ci.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/head_heading_passage_summary_95ci.html)
+Head heading at the moment the AV passed the participant, by vehicle yielding, eHMI and configuration, averaged over distance. Error bars are 95% confidence intervals across participants.
 
-[![head_heading_event_aligned_95ci](figures/head_heading_event_aligned_95ci.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/head_heading_event_aligned_95ci.html)
-Participant-level baseline-corrected horizontal head heading aligned to the vehicle passing the participant. The non-yielding and yielding panels compare the two relative pedestrian orders; lines are participant-marginal means averaged over eHMI logic and spacing, shaded regions are between-participant 95% confidence intervals, and asterisks mark 20-ms bins with raw pointwise $p<.001$.
+[![yaw_y](figures/all_yaw_values_with_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/all_yaw_values_with_yielding.html)
+Head heading over the trial, yielding trials.
 
-[![head_heading_passage_summary_95ci](figures/head_heading_passage_summary_95ci.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/head_heading_passage_summary_95ci.html)
-Horizontal head heading at participant passage, summarised by AV behaviour, conditional eHMI logic, and relative pedestrian order and averaged over inter-pedestrian spacing. Error bars show between-participant 95% confidence intervals.
+[![yaw_ny](figures/all_yaw_values_without_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/all_yaw_values_without_yielding.html)
+Head heading over the trial, non-yielding trials.
 
-[![all_yaw_values_with_yielding](figures/all_yaw_values_with_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/all_yaw_values_with_yielding.html)
-Head yaw in yielding trials.
+[![yaw_e1_y](figures/yaw_eHMI_on_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_on_yielding.html)
+Yielding, eHMI on.
 
-[![all_yaw_values_without_yielding](figures/all_yaw_values_without_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/all_yaw_values_without_yielding.html)
-Head yaw in non-yielding trials.
+[![yaw_e0_y](figures/yaw_eHMI_off_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_off_yielding.html)
+Yielding, eHMI off.
 
-[![yaw_no_ehmi_yielding](figures/yaw_eHMI_off_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_off_yielding.html)
-Head yaw in yielding trials with no eHMI.
+[![yaw_e1_ny](figures/yaw_eHMI_on_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_on_non-yielding.html)
+Non-yielding, eHMI on.
 
-[![yaw_ehmi_yielding](figures/yaw_eHMI_on_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_on_yielding.html)
-Head yaw in yielding trials with eHMI.
+[![yaw_e0_ny](figures/yaw_eHMI_off_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_off_non-yielding.html)
+Non-yielding, eHMI off.
 
-[![yaw_no_ehmi_non_yielding](figures/yaw_eHMI_off_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_off_non-yielding.html)
-Head yaw in non-yielding trials with no eHMI.
+[![yaw_af_e1_y](figures/yaw_first_eHMI_on_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_on_yielding.html)
+AF, yielding, eHMI on.
 
-[![yaw_ehmi_non_yielding](figures/yaw_eHMI_on_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_eHMI_on_non-yielding.html)
-Head yaw in non-yielding trials with eHMI.
+[![yaw_af_e0_y](figures/yaw_first_eHMI_off_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_off_yielding.html)
+AF, yielding, eHMI off.
 
-[![yaw_visible_ehmi_non_yielding](figures/yaw_first_eHMI_on_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_on_non-yielding.html)
-Co-pedestrian visible, eHMI, non-yielding trials.
+[![yaw_af_e1_ny](figures/yaw_first_eHMI_on_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_on_non-yielding.html)
+AF, non-yielding, eHMI on.
 
-[![yaw_visible_ehmi_yielding](figures/yaw_first_eHMI_on_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_on_yielding.html)
-Co-pedestrian visible, eHMI, yielding trials.
+[![yaw_af_e0_ny](figures/yaw_first_eHMI_off_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_off_non-yielding.html)
+AF, non-yielding, eHMI off.
 
-[![yaw_visible_no_ehmi_non_yielding](figures/yaw_first_eHMI_off_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_off_non-yielding.html)
-Co-pedestrian visible, no eHMI, non-yielding trials.
+[![yaw_pf_e1_y](figures/yaw_second_eHMI_on_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_on_yielding.html)
+PF, yielding, eHMI on.
 
-[![yaw_visible_no_ehmi_yielding](figures/yaw_first_eHMI_off_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_first_eHMI_off_yielding.html)
-Co-pedestrian visible, no eHMI, yielding trials.
+[![yaw_pf_e0_y](figures/yaw_second_eHMI_off_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_off_yielding.html)
+PF, yielding, eHMI off.
 
-[![yaw_not_visible_ehmi_non_yielding](figures/yaw_second_eHMI_on_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_on_non-yielding.html)
-Co-pedestrian not visible, eHMI, non-yielding trials.
+[![yaw_pf_e1_ny](figures/yaw_second_eHMI_on_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_on_non-yielding.html)
+PF, non-yielding, eHMI on.
 
-[![yaw_not_visible_ehmi_yielding](figures/yaw_second_eHMI_on_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_on_yielding.html)
-Co-pedestrian not visible, eHMI, yielding trials.
+[![yaw_pf_e0_ny](figures/yaw_second_eHMI_off_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_off_non-yielding.html)
+PF, non-yielding, eHMI off.
 
-[![yaw_not_visible_no_ehmi_non_yielding](figures/yaw_second_eHMI_off_non-yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_off_non-yielding.html)
-Co-pedestrian not visible, no eHMI, non-yielding trials.
+[![yaw_hist_af](figures/yaw_hist_can_see.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_hist_can_see.html)
+Distribution of head heading in AF trials.
 
-[![yaw_not_visible_no_ehmi_yielding](figures/yaw_second_eHMI_off_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_second_eHMI_off_yielding.html)
-Co-pedestrian not visible, no eHMI, yielding trials.
+[![yaw_hist_pf](figures/yaw_hist_cannot_see.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_hist_cannot_see.html)
+Distribution of head heading in PF trials.
 
-[![yaw_hist_co_pedestrian_visible](figures/yaw_hist_can_see.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_hist_can_see.html)
-Yaw distribution when the co-pedestrian was visible, across all AV behaviour and eHMI status conditions.
+[![yaw_hist_distance](figures/yaw_hist_cam_dist.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_hist_cam_dist.html)
+Distribution of head heading by configuration and distance.
 
-[![yaw_hist_co_pedestrian_not_visible](figures/yaw_hist_cannot_see.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_hist_cannot_see.html)
-Yaw distribution when the co-pedestrian was not visible, across all AV behaviour and eHMI status conditions.
+</details>
 
-[![yaw_hist_visibility_distance](figures/yaw_hist_cam_dist.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/yaw_hist_cam_dist.html)
-Yaw distributions by co-pedestrian visibility and inter-pedestrian distance; 2 × 5 grid of conditions.
+<details>
+<summary><b>Ratings after each trial (Q2, other views)</b></summary>
 
+[![Q2_full_factorial](figures/Q2_full_factorial.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/Q2_full_factorial.html)
+Q2 by distance, vehicle yielding, eHMI and configuration.
 
-### Participant responses
+[![Q2_legend_yielding](figures/Q2_full_factorial_legend_yielding.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/Q2_full_factorial_legend_yielding.html)
+Q2 by distance, with vehicle yielding in the legend.
 
-[![age_distribution](figures/age.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/age.html)
-Age distribution of the participants.
+[![Q2_legend_eHMI](figures/Q2_full_factorial_legend_eHMI.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/Q2_full_factorial_legend_eHMI.html)
+Q2 by distance, with the eHMI in the legend.
 
-[![gender_distribution](figures/gender_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/gender_intake.html)
-Gender distribution of the participants.
+</details>
+
+<details>
+<summary><b>Participants and questionnaires</b></summary>
+
+[![age](figures/age.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/age.html)
+Age.
+
+[![gender](figures/gender_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/gender_intake.html)
+Gender.
 
 [![consent](figures/consent_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/consent_intake.html)
-Consent to participate in the study.
+Consent.
 
 [![instructions](figures/instructions_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/instructions_intake.html)
-Understanding of instructions.
+Understanding of the instructions.
 
 [![seeing_aids](figures/seeing_aids_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/seeing_aids_intake.html)
-Use of seeing aids.
+Use of glasses or contact lenses.
 
 [![hearing](figures/hearing_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/hearing_intake.html)
 Hearing problems.
 
 [![vr_experience](figures/vr_exp_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/vr_exp_intake.html)
-Experience with virtual reality.
-
-[![comfort_traffic](figures/comfort_traffic_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/comfort_traffic_intake.html)
-Comfort with walking in dense traffic.
-
-[![pedestrian_presence_willingness](figures/ped_reduces_crossing_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/ped_reduces_crossing_intake.html)
-Effect of pedestrian presence on willingness to cross.
+Experience with VR.
 
 [![transport](figures/transport_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/transport_intake.html)
-Primary mode of transportation.
+Main mode of transport.
 
-[![driving_frequency](figures/driving_freq_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/driving_freq_intake.html)
-Frequency of driving in the last 12 months.
+[![comfort_traffic](figures/comfort_traffic_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/comfort_traffic_intake.html)
+Comfort when walking in dense traffic.
+
+[![ped_reduces_crossing](figures/ped_reduces_crossing_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/ped_reduces_crossing_intake.html)
+Effect of other pedestrians on willingness to cross.
+
+[![road_user_comm](figures/road_user_comm_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/road_user_comm_intake.html)
+Wish to communicate with other road users when crossing.
+
+[![trust_av_intake](figures/trust_av_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/trust_av_intake.html)
+Trust in automated versus manually driven cars before the experiment.
+
+[![driving_freq](figures/driving_freq_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/driving_freq_intake.html)
+Driving frequency in the last 12 months.
 
 [![driving_km](figures/driving_km_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/driving_km_intake.html)
 Kilometres driven in the last 12 months.
 
 [![licence_age](figures/licence_age.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/licence_age.html)
-Age at obtaining first driving licence.
+Age at first driving licence.
 
 [![accidents](figures/accidents_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/accidents_intake.html)
 Accidents in the last 3 years.
 
+[![speed_motorway](figures/speed_motorway_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/speed_motorway_intake.html)
+Disregarding the speed limit on motorways.
+
+[![speed_residential](figures/speed_residential_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/speed_residential_intake.html)
+Disregarding the speed limit on residential roads.
+
 [![tailgating](figures/tailgating_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/tailgating_intake.html)
-Self-reported tailgating frequency.
+Driving too close to the car in front.
 
-[![road_user_communication](figures/road_user_comm_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/road_user_comm_intake.html)
-Willingness to communicate with other road users while crossing.
+[![racing_lights](figures/racing_lights_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/racing_lights_intake.html)
+Racing away from traffic lights.
 
-[![trust_av_intake](figures/trust_av_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/trust_av_intake.html)
-Trust in automated versus manually driven cars before the experiment.
+[![horn](figures/horn_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/horn_intake.html)
+Sounding the horn to show annoyance.
 
-[![pedestrian_influence_post](figures/ped_influence_post.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/ped_influence_post.html)
-Post-experiment rating of the influence of another pedestrian on willingness to cross.
+[![driver_anger](figures/driver_anger_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/driver_anger_intake.html)
+Showing hostility towards a particular type of driver.
+
+[![mobile_phone](figures/mobile_phone_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/mobile_phone_intake.html)
+Using a mobile phone without a hands-free kit while driving.
+
+[![not_obstacle](figures/not_obstacle_intake.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/not_obstacle_intake.html)
+Trying not to be an obstacle for other drivers.
+
+[![ped_influence_post](figures/ped_influence_post.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/ped_influence_post.html)
+After the experiment: influence of the other pedestrian on willingness to cross.
 
 [![car_type_effect_post](figures/car_type_effect_post.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/car_type_effect_post.html)
-Post-experiment rating of the effect of car type/eHMI on crossing decisions.
+After the experiment: effect of the type of car (with or without eHMI) on crossing decisions.
 
 [![trust_av_post](figures/trust_av_post.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/trust_av_post.html)
 Trust in automated versus manually driven cars after the experiment.
@@ -372,11 +532,18 @@ Stress during the experiment.
 Anxiety during the experiment.
 
 [![realism](figures/realism.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/realism.html)
-Perceived realism of the experiment.
+Realism of the experiment.
 
 [![overall_experience](figures/overall_experience.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/overall_experience.html)
-Overall experience rating.
+Overall experience.
 
+</details>
 
-## Contact
-If you have any questions or suggestions, feel free to reach out to md_shadab_alam@outlook.com.
+## Authors and contact
+
+- **Md Shadab Alam**, Eindhoven University of Technology ([ORCID 0000-0001-9184-9963](https://orcid.org/0000-0001-9184-9963))
+- **Debargha Dey**, Eindhoven University of Technology ([ORCID 0000-0001-9266-0126](https://orcid.org/0000-0001-9266-0126))
+- **Marieke H. Martens**, Eindhoven University of Technology and TNO, Helmond ([ORCID 0000-0002-1661-7019](https://orcid.org/0000-0002-1661-7019))
+- **Pavlo Bazilinskyy**, Eindhoven University of Technology ([ORCID 0000-0001-9565-8240](https://orcid.org/0000-0001-9565-8240))
+
+The study was approved by the Ethics Review Board of Eindhoven University of Technology. For questions or suggestions, open an [issue](https://github.com/bazilinskyy/multiped/issues) or contact md_shadab_alam@outlook.com.
