@@ -15,23 +15,40 @@ This repository contains the virtual reality (VR) environment and the analysis c
 Pedestrians often wait at the kerb next to other people, but most research on how automated vehicles (AVs) communicate with pedestrians has studied one pedestrian at a time. With two pedestrians, it may be unclear which one a stopping vehicle, or its external human–machine interface (eHMI), is responding to. In this VR experiment, 50 participants stood next to a virtual pedestrian (the *avatar*) while an AV approached, and held a trigger whenever starting to cross felt unsafe.
 
 <p align="center">
-  <img src="media/trial_yielding_ehmi.gif" alt="Schematic animation of a yielding trial with the eHMI on" width="90%">
+  <img src="media/street_view.jpg" alt="The virtual street with the two pedestrians and the automated vehicle" width="100%">
+  <br><em>The virtual street: the participant and a virtual pedestrian wait at the kerb as an automated vehicle approaches.</em>
 </p>
 
-Plot figures in this README are clickable: each one opens an interactive version of the figure.
+<p align="center">
+  <a href="https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587"><img src="https://img.shields.io/badge/Dataset-4TU.ResearchData-1f6feb?style=for-the-badge" alt="Dataset"></a>
+  <a href="#main-results"><img src="https://img.shields.io/badge/Results-interactive%20figures-2da44e?style=for-the-badge" alt="Results"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20start-run%20the%20analysis-8250df?style=for-the-badge" alt="Quick start"></a>
+  <a href="#vr-environment-unity"><img src="https://img.shields.io/badge/Unity-VR%20environment-black?style=for-the-badge" alt="Unity"></a>
+  <a href="#citation"><img src="https://img.shields.io/badge/Cite-this%20work-orange?style=for-the-badge" alt="Cite"></a>
+</p>
 
-## Contents
+<p align="center">
+  <a href="#the-study-at-a-glance">Study at a glance</a> ·
+  <a href="#the-experiment">Experiment</a> ·
+  <a href="#main-results">Results</a> ·
+  <a href="#data">Data</a> ·
+  <a href="#running-the-analysis">Analysis</a> ·
+  <a href="#vr-environment-unity">Unity</a> ·
+  <a href="#all-figures">All figures</a> ·
+  <a href="#frequently-asked-questions">FAQ</a>
+</p>
 
-- [Citation](#citation)
-- [The study at a glance](#the-study-at-a-glance)
-- [The experiment](#the-experiment)
-- [Main results](#main-results)
-- [Data](#data)
-- [Running the analysis](#running-the-analysis)
-- [VR environment (Unity)](#vr-environment-unity)
-- [Repository structure](#repository-structure)
-- [All figures](#all-figures)
-- [Authors and contact](#authors-and-contact)
+> [!TIP]
+> Every plot in this README is clickable and opens an interactive version (hover for values, zoom, hide groups by clicking the legend). Sections marked with ▸ expand when clicked.
+
+### Quick start
+
+```bash
+git clone https://github.com/bazilinskyy/multiped && cd multiped
+uv sync --frozen
+cp default.config config   # then set the data paths, see "Running the analysis"
+uv run python analysis.py
+```
 
 ## Citation
 
@@ -68,11 +85,9 @@ The DOI of the paper will be added here once it is published. The dataset can be
 The VR environment was adapted from the open-source simulator of [Dey et al. (2021)](https://doi.org/10.1145/3409118.3475129). The AV (a Toyota Prius model) approached from the participant's left along the kerb-side lane.
 
 <p align="center">
-  <img src="media/participant.jpg" alt="Participant wearing the Meta Quest 3 in the laboratory" height="300">
-  &nbsp;
-  <img src="media/street_view.jpg" alt="View of the virtual street with the two pedestrians and the AV" height="300">
+  <img src="media/participant.jpg" alt="Participant wearing the Meta Quest 3 in the laboratory" height="320">
+  <br><em>A participant with the Meta Quest 3 head-mounted display and controller at the starting position.</em>
 </p>
-<p align="center"><em>Left: a participant with the Meta Quest 3 and controller. Right: the virtual street, with a yielding AV without an eHMI stopped in front of the first pedestrian.</em></p>
 
 <p align="center">
   <img src="media/street_top_view.png" alt="Top view of the virtual street with the AV path, braking onset and stopping position" width="85%">
@@ -112,6 +127,9 @@ The AV followed the same scripted motion in every trial with the same vehicle be
 
 In non-yielding trials, the AV did not slow down and passed the pedestrians at 50 km/h. In yielding trials, it covered the 40 m between braking onset and standstill in 5.24 s, stood still for 3.00 s and then drove off. The animations below show both behaviours with the eHMI on (participant first, 8 m between the pedestrians). They are schematic illustrations based on these event times, not recordings from the simulator.
 
+[![vehicle_event_timeline](figures/vehicle_event_timeline.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/vehicle_event_timeline.html)
+*Timeline of a trial with the eHMI on: what the AV did and what the eHMI showed. Click to open the interactive version and hover over a phase for its exact times.*
+
 <p align="center">
   <img src="media/trial_yielding_ehmi.gif" alt="Schematic animation of a yielding trial with the eHMI on" width="90%">
   <br><em>Yielding AV with the eHMI on</em>
@@ -135,10 +153,12 @@ Participants held the trigger whenever they felt it was not safe to start crossi
 
 ## Main results
 
-- **Yielding:** perceived crossing risk was lower when the AV yielded, by 38.71 to 52.66 percentage points.
-- **eHMI:** the eHMI reduced perceived crossing risk only when the AV yielded, and clearly so only when the participant stood first (9.32 percentage points; 4.34 percentage points and not significant when the avatar stood first). The direct test of this difference between the configurations was only weakly supported.
-- **Configuration:** with a yielding AV and no eHMI, perceived crossing risk was 7.96 percentage points higher when the participant stood first.
-- **Distance:** the distance between the pedestrians had no consistent effect.
+| Question | Finding |
+|---|---|
+| Does a yielding AV feel safer? | Yes. Perceived crossing risk was 38.71 to 52.66 percentage points lower when the AV yielded. |
+| Does the eHMI help? | Only when the AV yielded, and clearly so only when the participant stood first: 9.32 percentage points lower (4.34 percentage points and not significant when the avatar stood first). The direct test of this difference between the configurations was only weakly supported. |
+| Does it matter who stands first? | With a yielding AV and no eHMI, perceived crossing risk was 7.96 percentage points higher when the participant stood first. |
+| Does the distance between the pedestrians matter? | No consistent effect. |
 
 eHMIs should therefore be evaluated with a clear vehicle movement and in situations where the AV could be responding to more than one pedestrian. See the paper for the full statistical analysis.
 
@@ -148,14 +168,32 @@ eHMIs should therefore be evaluated with a clear vehicle movement and in situati
 [![head_heading](figures/head_heading_event_aligned_95ci.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/head_heading_event_aligned_95ci.html)
 *Head turn to the left or right relative to the moment the AV passed the participant (time zero). Lines are participant means averaged over eHMI and distance; shaded areas are 95% confidence intervals across participants. Negative values mean that the head turned to the left, towards the approaching AV. Markers along the bottom of each panel show the 100-ms bins in which a paired t-test comparing PF with AF trials gave an uncorrected p < 0.001.*
 
-[![q1](figures/behaviour_of_the_other_pedestrian.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/behaviour_of_the_other_pedestrian.html)
-*Q1 (influence of the other pedestrian's behaviour) by vehicle yielding, eHMI and pedestrian configuration.*
+Ratings after each trial (click a figure to open it):
 
-[![q2](figures/distance_between_pedestrian.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/distance_between_pedestrian.html)
-*Q2 (influence of the distance between the pedestrians) by vehicle yielding, eHMI and pedestrian configuration.*
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/behaviour_of_the_other_pedestrian.html"><img src="figures/behaviour_of_the_other_pedestrian.png" alt="Q1"></a><br><b>Q1</b>: influence of the other pedestrian's behaviour</td>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/distance_between_pedestrian.html"><img src="figures/distance_between_pedestrian.png" alt="Q2"></a><br><b>Q2</b>: influence of the distance between the pedestrians</td>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/intention_of_the_vehicle.html"><img src="figures/intention_of_the_vehicle.png" alt="Q3"></a><br><b>Q3</b>: understanding of the vehicle's intention</td>
+  </tr>
+</table>
 
-[![q3](figures/intention_of_the_vehicle.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/intention_of_the_vehicle.html)
-*Q3 (understanding of the vehicle's intention) by vehicle yielding, eHMI and pedestrian configuration.*
+More interactive figures:
+
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_full_factorial_legend_eHMI.html"><img src="figures/crossing_risk_full_factorial_legend_eHMI.png" alt="eHMI comparison"></a><br>Perceived crossing risk, eHMI off versus on</td>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/crossing_risk_full_factorial_legend_yielding.html"><img src="figures/crossing_risk_full_factorial_legend_yielding.png" alt="Yielding comparison"></a><br>Perceived crossing risk, yielding versus non-yielding</td>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/head_heading_passage_summary_95ci.html"><img src="figures/head_heading_passage_summary_95ci.png" alt="Head heading at passage"></a><br>Head heading when the AV passed</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/equivalence_near_vs_far_crossing_risk.html"><img src="figures/equivalence_near_vs_far_crossing_risk.png" alt="Equivalence test"></a><br>Near versus far distance: equivalence test</td>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_all_y.html"><img src="figures/kp_all_y.png" alt="Trigger over time, yielding"></a><br>Trigger pressed over time, yielding trials</td>
+    <td width="33%" align="center"><a href="https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/kp_all_ny.html"><img src="figures/kp_all_ny.png" alt="Trigger over time, non-yielding"></a><br>Trigger pressed over time, non-yielding trials</td>
+  </tr>
+</table>
+
+All other figures are listed under [All figures](#all-figures).
 
 ## Data
 
@@ -288,7 +326,7 @@ multiped/
 ├── mapping.csv              # Description of the 42 trials and the simulator's event log
 ├── default.config           # Default settings (copy to `config` and edit)
 ├── figures/                 # Figures (PNG, EPS and interactive HTML)
-├── media/                   # Images and animations used in this README (make_gifs.py draws the animations)
+├── media/                   # README images and animations (make_gifs.py and make_timeline.py draw them)
 ├── multiped-unity/          # Unity project of the VR environment (as used in the study)
 ├── unity_variants/          # Updated car script for future studies (not used in this study)
 ├── pyproject.toml, uv.lock  # Python dependencies
@@ -546,6 +584,44 @@ Realism of the experiment.
 [![overall_experience](figures/overall_experience.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/overall_experience.html)
 Overall experience.
 
+</details>
+
+## Frequently asked questions
+
+<details>
+<summary><b>What do AF and PF mean?</b></summary>
+
+AF (avatar first) means the virtual pedestrian stood first in the AV's path and the participant stood behind them, further along the road. PF (participant first) means the participant stood first. In yielding trials, the AV always stopped in front of whoever stood first.
+</details>
+
+<details>
+<summary><b>What exactly is "perceived crossing risk"?</b></summary>
+
+Participants held the controller trigger whenever they felt it was not safe to start crossing. Perceived crossing risk is the percentage of the last 5 s before the AV passed the participant during which the trigger was held (trigger value above 0.1). The analysis uses 100-ms bins, so each trial contributes 50 bins.
+</details>
+
+<details>
+<summary><b>Which Unity car script should I use?</b></summary>
+
+To reproduce the study, use the script in the Unity project (`CarMovement.cs`); it is the one used in the experiment. The updated script in `unity_variants/` is for future studies and changes the vehicle event times. See [Car script](#car-script-the-version-used-in-the-study-and-an-updated-version).
+</details>
+
+<details>
+<summary><b>Are the animations in this README recordings of the simulator?</b></summary>
+
+No. They are schematic illustrations drawn from the event times of the experiment (`media/make_gifs.py`). The photos and the eHMI images are taken from the simulator.
+</details>
+
+<details>
+<summary><b>Where are the data and how do I connect them to the code?</b></summary>
+
+Download them from [4TU.ResearchData](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587), copy `default.config` to `config` and set `data`, `intake_questionnaire` and `post_experiment_questionnaire` to the downloaded files. See [Running the analysis](#running-the-analysis).
+</details>
+
+<details>
+<summary><b>The first run is slow. Is that normal?</b></summary>
+
+Yes. The first run reads every participant file and saves the processed data to a cache (`processed_data_cache`). Later runs read only the cache unless `always_analyse` is `true`.
 </details>
 
 ## Authors and contact
