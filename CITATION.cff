@@ -1,0 +1,67 @@
+cff-version: 1.2.0
+message: "If you use this code, the VR environment or the data, please cite the paper below and, if you use the data, the dataset as well."
+title: "multiped: VR environment and analysis code for 'Perceived crossing risk in multipedestrian encounters with automated vehicles'"
+type: software
+authors:
+  - family-names: Alam
+    given-names: Md Shadab
+    orcid: "https://orcid.org/0000-0001-9184-9963"
+    affiliation: Eindhoven University of Technology
+  - family-names: Dey
+    given-names: Debargha
+    orcid: "https://orcid.org/0000-0001-9266-0126"
+    affiliation: Eindhoven University of Technology
+  - family-names: Martens
+    given-names: Marieke H.
+    orcid: "https://orcid.org/0000-0002-1661-7019"
+    affiliation: Eindhoven University of Technology and TNO
+  - family-names: Bazilinskyy
+    given-names: Pavlo
+    orcid: "https://orcid.org/0000-0001-9565-8240"
+    affiliation: Eindhoven University of Technology
+repository-code: "https://github.com/bazilinskyy/multiped"
+license: MIT
+keywords:
+  - pedestrian safety
+  - automated vehicle
+  - perceived crossing risk
+  - external human-machine interface
+  - virtual reality
+  - multipedestrian interaction
+preferred-citation:
+  type: article
+  title: "Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration"
+  authors:
+    - family-names: Alam
+      given-names: Md Shadab
+      orcid: "https://orcid.org/0000-0001-9184-9963"
+    - family-names: Dey
+      given-names: Debargha
+      orcid: "https://orcid.org/0000-0001-9266-0126"
+    - family-names: Martens
+      given-names: Marieke H.
+      orcid: "https://orcid.org/0000-0002-1661-7019"
+    - family-names: Bazilinskyy
+      given-names: Pavlo
+      orcid: "https://orcid.org/0000-0001-9565-8240"
+  journal: "Journal of Transportation Safety & Security"
+  year: 2026
+  doi: "10.1080/19439962.2026.2777426"
+  url: "https://doi.org/10.1080/19439962.2026.2777426"
+references:
+  - type: data
+    title: "Supplementary material for \"Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration\""
+    authors:
+      - family-names: Alam
+        given-names: Md Shadab
+      - family-names: Dey
+        given-names: Debargha
+      - family-names: Martens
+        given-names: Marieke H.
+      - family-names: Bazilinskyy
+        given-names: Pavlo
+    publisher:
+      name: 4TU.ResearchData
+    year: 2026
+    doi: "10.4121/586a7127-0616-41da-9074-1476b764e587"
+    url: "https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587"

@@ -4,13 +4,14 @@
 [![Package manager: uv](https://img.shields.io/badge/package%20manager-uv-green)](https://docs.astral.sh/uv/)
 [![Unity](https://img.shields.io/badge/Unity-2022.3.5f1-black)](https://unity.com/releases/editor/whats-new/2022.3.5)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-lightgrey.svg)](LICENSE)
+[![Paper DOI](https://img.shields.io/badge/paper%20DOI-10.1080%2F19439962.2026.2777426-red)](https://doi.org/10.1080/19439962.2026.2777426)
 [![Data DOI](https://img.shields.io/badge/data%20DOI-10.4121%2F586a7127--0616--41da--9074--1476b764e587-blue)](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587)
 
 This repository contains the virtual reality (VR) environment and the analysis code of the study
 
 > **Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration**
 > Md Shadab Alam, Debargha Dey, Marieke H. Martens and Pavlo Bazilinskyy
-> *Journal of Transportation Safety & Security* (accepted, in press)
+> *Journal of Transportation Safety & Security* (2026). [doi.org/10.1080/19439962.2026.2777426](https://doi.org/10.1080/19439962.2026.2777426)
 
 Pedestrians often wait at the kerb next to other people, but most research on how automated vehicles (AVs) communicate with pedestrians has studied one pedestrian at a time. With two pedestrians, it may be unclear which one a stopping vehicle, or its external human–machine interface (eHMI), is responding to. In this VR experiment, 50 participants stood next to a virtual pedestrian (the *avatar*) while an AV approached, and held a trigger whenever starting to cross felt unsafe.
 
@@ -20,6 +21,7 @@ Pedestrians often wait at the kerb next to other people, but most research on ho
 </p>
 
 <p align="center">
+  <a href="https://doi.org/10.1080/19439962.2026.2777426"><img src="https://img.shields.io/badge/Paper-JTSS%202026-d73a49?style=for-the-badge" alt="Paper"></a>
   <a href="https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587"><img src="https://img.shields.io/badge/Dataset-4TU.ResearchData-1f6feb?style=for-the-badge" alt="Dataset"></a>
   <a href="#main-results"><img src="https://img.shields.io/badge/Results-interactive%20figures-2da44e?style=for-the-badge" alt="Results"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20start-run%20the%20analysis-8250df?style=for-the-badge" alt="Quick start"></a>
@@ -46,26 +48,51 @@ Pedestrians often wait at the kerb next to other people, but most research on ho
 ```bash
 git clone https://github.com/bazilinskyy/multiped && cd multiped
 uv sync --frozen
-cp default.config config   # then set the data paths, see "Running the analysis"
+cp default.config config   # required: then set the data paths in config, see "Running the analysis"
 uv run python analysis.py
 ```
 
 ## Citation
 
-If you use the code, the VR environment or the data, please cite the paper:
+If you use the code, the VR environment or the data, please cite the paper and, if you use the data, the dataset as well. GitHub's **Cite this repository** button (in the right-hand panel) gives the same citations from [`CITATION.cff`](CITATION.cff).
 
-> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (in press). Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration. *Journal of Transportation Safety & Security*.
+| | DOI |
+|---|---|
+| **Paper** | [10.1080/19439962.2026.2777426](https://doi.org/10.1080/19439962.2026.2777426) |
+| **Supplementary material and data (4TU.ResearchData)** | [10.4121/586a7127-0616-41da-9074-1476b764e587](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587) |
+
+**Paper (APA)**
+
+> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (2026). Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration. *Journal of Transportation Safety & Security*. https://doi.org/10.1080/19439962.2026.2777426
+
+**Supplementary material and data (APA)**
+
+> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (2026). *Supplementary material for "Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration"* [Data set]. 4TU.ResearchData. https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587
+
+<details>
+<summary><b>BibTeX</b></summary>
 
 ```bibtex
-@article{alam_perceived_crossing_risk,
-  author  = {Alam, Md Shadab and Dey, Debargha and Martens, Marieke H. and Bazilinskyy, Pavlo},
+@article{alam2026multiped,
   title   = {Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, {eHMI}, and pedestrian configuration},
+  author  = {Alam, Md Shadab and Dey, Debargha and Martens, Marieke H. and Bazilinskyy, Pavlo},
   journal = {Journal of Transportation Safety \& Security},
-  year    = {in press}
+  year    = {2026},
+  doi     = {10.1080/19439962.2026.2777426},
+  url     = {https://doi.org/10.1080/19439962.2026.2777426}
+}
+
+@misc{alam2026multiped_data,
+  title     = {Supplementary material for ``Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, {eHMI}, and pedestrian configuration''},
+  author    = {Alam, Md Shadab and Dey, Debargha and Martens, Marieke H. and Bazilinskyy, Pavlo},
+  publisher = {4TU.ResearchData},
+  year      = {2026},
+  doi       = {10.4121/586a7127-0616-41da-9074-1476b764e587},
+  url       = {https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587}
 }
 ```
 
-The DOI of the paper will be added here once it is published. The dataset can be cited with its DOI: [10.4121/586a7127-0616-41da-9074-1476b764e587](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587).
+</details>
 
 ## The study at a glance
 
@@ -205,12 +232,21 @@ The download contains:
 
 | Path | Content |
 |---|---|
-| `data/participant_response/Participant_<n>/` | One folder per participant: one CSV per trial (`baseline_1.csv`, `baseline_2.csv` for the practice trials, `video_1.csv` … `video_40.csv` for the main trials) with HMD, eye, controller and trigger data, plus the participant's trial order and Q1–Q3 answers |
+| `data/participant_response/Participant_<n>/` | One folder per participant (Participant_1 to Participant_50), described below |
 | `data/intake-questionnaire.csv` | Pre-experiment questionnaire |
 | `data/post-questionnaire.csv` | Post-experiment questionnaire |
 | `instructions to participants.pdf`, `intake questionnaire.pdf`, `post-experiment questionnaire.pdf` | Study materials |
 
-`mapping.csv` in this repository describes the 42 trials (`baseline_1`, `baseline_2`, `video_1` … `video_40`): vehicle yielding (`yielding`), eHMI (`eHMIOn`), distance level (`distPed`, 1–5 = 2–10 m), configuration (`camera`: 0 = avatar first, 1 = participant first) and the vehicle events logged by the simulator.
+Each participant folder contains 44 CSV files:
+
+| File | Content |
+|---|---|
+| `baseline_1.csv`, `baseline_2.csv` | The two practice trials, in the same format as the main trials |
+| `video_1.csv` … `video_40.csv` | The 40 main trials. Each file has one row per sample (50 Hz) with the position, rotation, velocity and acceleration of the head-mounted display, both eyes and both controllers, the controller button states and the trigger value (`TriggerValueRight`, 0–1). The trial ID (`video_<n>`) refers to the condition in `mapping.csv`, not to the order in which the trial was shown |
+| `Participant_<n>_<YYYYMMDD>_<HHMMSS>.csv` | The participant's answers to Q1–Q3. One row per trial, in the order in which the trials were shown (2 practice trials, then the 40 main trials), with four columns and no header row: trial ID, Q1, Q2 and Q3 (each 0–100). The date and time in the file name are when the session started |
+| `Participant_<n>_mapping.csv` | The trial list in the order in which this participant saw the trials (practice trials first, then the 40 main trials in this participant's random order). It has the same columns as the first ten columns of `mapping.csv` |
+
+`mapping.csv` in this repository describes the 42 trials (`baseline_1`, `baseline_2`, `video_1` … `video_40`): vehicle yielding (`yielding`), eHMI (`eHMIOn`), distance level (`distPed`, 1–5 = 2–10 m), configuration (`camera`: 0 = avatar first, 1 = participant first), which pedestrian model in the Unity scene was shown as the avatar (`p1`, `p2`: 1 = shown), the trial length in milliseconds (`video_length`: 11,000 for non-yielding and 18,000 for yielding trials) and the vehicle events logged by the simulator. The `group` column is not used.
 
 ## Running the analysis
 
@@ -237,7 +273,13 @@ uv sync --frozen
 
 **3. Download the data** from [4TU.ResearchData](https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587) and note where you saved it.
 
-**4. Create a `config` file.** Copy `default.config` to a file called `config` in the repository folder and set the paths to the data:
+**4. Create your `config` file.** The analysis reads its settings only from a file called `config` in the repository folder; it does not run without it. `default.config` is the template: copy it to `config` and make all changes in `config`, never in `default.config`.
+
+```bash
+cp default.config config
+```
+
+On Windows (PowerShell): `Copy-Item default.config config`. Then open `config` and set the paths to the data:
 
 ```json
 "data": "<download folder>/data/participant_response",
@@ -245,7 +287,8 @@ uv sync --frozen
 "post_experiment_questionnaire": "<download folder>/data/post-questionnaire.csv",
 ```
 
-If there is no `config` file, `default.config` is used.
+> [!IMPORTANT]
+> If there is no `config` file, the analysis stops with the message "Config file config not found." Any change to the settings (paths, thresholds, bin widths and so on) must be made in `config`; changes made only in `default.config` have no effect. `config` must contain every setting listed in `default.config`.
 
 **5. Run the analysis**
 
@@ -256,6 +299,8 @@ uv run python analysis.py
 The first run reads all participant files and saves them to a cache (`processed_data_cache`), so later runs are much faster. Statistics are written to `_output/statistics/` and figures to `figures/` (PNG, EPS and interactive HTML).
 
 ### Configuration
+
+Set these in `config` (copied from `default.config`, see step 4).
 
 | Parameter | Meaning |
 |---|---|
