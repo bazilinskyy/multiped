@@ -50,6 +50,10 @@ class RatingPlotMixin:
 
         # 1. Load data
         responses = pd.read_csv(responses_csv)
+        # The slider tables end with an "average" row across participants. It is
+        # a summary, not a participant, so it must not be plotted as data.
+        is_average = responses["participant_id"].astype(str).str.lower().eq("average")
+        responses = responses.loc[~is_average].copy()
         # 2. Drop baselines and reshape to long format
         responses = responses.drop(columns=["baseline_1", "baseline_2"], errors="ignore")
         video_cols = [c for c in responses.columns if c.startswith("video_")]
