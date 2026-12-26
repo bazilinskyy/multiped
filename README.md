@@ -63,7 +63,7 @@ If you use the code, the VR environment or the data, please cite the paper and, 
 
 **Paper (APA)**
 
-> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (2026). Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration. *Journal of Transportation Safety & Security*. https://doi.org/10.1080/19439962.2026.2777426
+> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (2026). Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration. *Journal of Transportation Safety & Security*, 1–33. https://doi.org/10.1080/19439962.2026.2777426
 
 **Supplementary material and data (APA)**
 
@@ -78,6 +78,7 @@ If you use the code, the VR environment or the data, please cite the paper and, 
   author  = {Alam, Md Shadab and Dey, Debargha and Martens, Marieke H. and Bazilinskyy, Pavlo},
   journal = {Journal of Transportation Safety \& Security},
   year    = {2026},
+  pages   = {1--33},
   doi     = {10.1080/19439962.2026.2777426},
   url     = {https://doi.org/10.1080/19439962.2026.2777426}
 }

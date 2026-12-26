@@ -46,6 +46,8 @@ preferred-citation:
       orcid: "https://orcid.org/0000-0001-9565-8240"
   journal: "Journal of Transportation Safety & Security"
   year: 2026
+  start: 1
+  end: 33
   doi: "10.1080/19439962.2026.2777426"
   url: "https://doi.org/10.1080/19439962.2026.2777426"
 references:
