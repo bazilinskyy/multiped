@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use this code, the VR environment or the data, please cite the paper below and, if you use the data, the dataset as well."
 title: "multiped: VR environment and analysis code for 'Perceived crossing risk in multipedestrian encounters with automated vehicles'"
 type: software
+version: 1.0.0
+date-released: 2026-12-27
 authors:
   - family-names: Alam
     given-names: Md Shadab
@@ -52,7 +54,7 @@ preferred-citation:
   url: "https://doi.org/10.1080/19439962.2026.2777426"
 references:
   - type: data
-    title: "Supplementary material for \"Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration\""
+    title: "Supplementary material for the paper \"Perceived Crossing Risk in Multipedestrian Encounters with Automated Vehicles: Effects of Yielding, eHMIs, and Pedestrian Position\""
     authors:
       - family-names: Alam
         given-names: Md Shadab

@@ -1,6 +1,6 @@
 """Schematic trial animations for the multiped README.
 
-Event times and geometry follow Table 1 and the virtual street figure of the paper:
+Event times and geometry of the experiment (see human_analysis/utils/vehicle_events.py):
 braking onset 43 m before the first position at 5.76 s, standstill 3 m before it at 11.00 s,
 drive-off at 14.00 s, passage of the first position at 9.58 s (non-yielding) or 14.92 s (yielding).
 Speeds between these events are illustrative only.
@@ -111,7 +111,7 @@ def frame(yielding, t, s_fn, d=8.0):
     ax.text(xmin + 22, 5.9, phase_text(yielding, t), fontsize=11, va="top")
     ax.text(xmax - 1, 5.9, "eHMI: " + ("animation (yielding)" if state == "yielding" else "steady"),
             fontsize=10, va="top", ha="right", color="#007b7b")
-    ax.text(xmax - 1, -4.1, "Schematic, not to scale. Participant first, 8 m apart. Event times from Table 1 of the paper",
+    ax.text(xmax - 1, -4.1, "Schematic, not to scale. Participant first, 8 m apart. Event times of the experiment",
             fontsize=8, ha="right", va="bottom", color="#777")
     buf = io.BytesIO()
     fig.savefig(buf, format="png")

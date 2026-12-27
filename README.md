@@ -67,7 +67,7 @@ If you use the code, the VR environment or the data, please cite the paper and, 
 
 **Supplementary material and data (APA)**
 
-> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (2026). *Supplementary material for "Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, eHMI, and pedestrian configuration"* [Data set]. 4TU.ResearchData. https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587
+> Alam, M. S., Dey, D., Martens, M. H., & Bazilinskyy, P. (2026). *Supplementary material for the paper "Perceived Crossing Risk in Multipedestrian Encounters with Automated Vehicles: Effects of Yielding, eHMIs, and Pedestrian Position"* [Data set]. 4TU.ResearchData. https://doi.org/10.4121/586a7127-0616-41da-9074-1476b764e587
 
 <details>
 <summary><b>BibTeX</b></summary>
@@ -84,7 +84,7 @@ If you use the code, the VR environment or the data, please cite the paper and, 
 }
 
 @misc{alam2026multiped_data,
-  title     = {Supplementary material for ``Perceived crossing risk in multipedestrian encounters with automated vehicles: Vehicle yielding, {eHMI}, and pedestrian configuration''},
+  title     = {Supplementary material for the paper ``Perceived Crossing Risk in Multipedestrian Encounters with Automated Vehicles: Effects of Yielding, {eHMIs}, and Pedestrian Position''},
   author    = {Alam, Md Shadab and Dey, Debargha and Martens, Marieke H. and Bazilinskyy, Pavlo},
   publisher = {4TU.ResearchData},
   year      = {2026},
@@ -188,7 +188,7 @@ Participants held the trigger whenever they felt it was not safe to start crossi
 | Does it matter who stands first? | With a yielding AV and no eHMI, perceived crossing risk was 7.96 percentage points higher when the participant stood first. |
 | Does the distance between the pedestrians matter? | No consistent effect. |
 
-eHMIs should therefore be evaluated with a clear vehicle movement and in situations where the AV could be responding to more than one pedestrian. See the paper for the full statistical analysis.
+eHMIs should therefore be evaluated with a clear vehicle movement and in situations where the AV could be responding to more than one pedestrian.
 
 [![perceived_crossing_risk](figures/perceived_unsafety_common_window_full_factorial.png)](https://htmlpreview.github.io/?https://github.com/bazilinskyy/multiped/blob/main/figures/perceived_unsafety_common_window_full_factorial.html)
 *Perceived crossing risk in the five seconds before the AV passed the participant, by distance between the pedestrians, vehicle yielding, eHMI and pedestrian configuration. Points are means of the participants' percentages; error bars are 95% confidence intervals across participants.*
@@ -347,7 +347,7 @@ The Unity project is in [`multiped-unity/`](multiped-unity). Open it with **Unit
 
 The car script in the Unity project, `CarMovement.cs`, is the version used in the experiment and in all analyses. It keeps the vehicle motion of the simulator of Dey et al. (2021) unchanged.
 
-An updated version for future studies is provided separately in [`unity_variants/CarMovement_constant_motion.cs`](unity_variants/CarMovement_constant_motion.cs). It was **not** used in this study. To use it, replace `Assets/Prefabs/Sander Assets/Scripts/CarMovement.cs` with it (keep the file name `CarMovement.cs`). The vehicle event times then differ from those in this README and in the paper.
+An updated version for future studies is provided separately in [`unity_variants/CarMovement_constant_motion.cs`](unity_variants/CarMovement_constant_motion.cs). It was **not** used in this study. To use it, replace `Assets/Prefabs/Sander Assets/Scripts/CarMovement.cs` with it (keep the file name `CarMovement.cs`). The vehicle event times then differ from those in this README.
 
 | | Used in this study (`CarMovement.cs`) | Updated version (`unity_variants/`) |
 |---|---|---|

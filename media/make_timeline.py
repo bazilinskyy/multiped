@@ -1,6 +1,6 @@
 """Interactive timeline of the vehicle events and eHMI states in a trial (for the README).
 
-Event times are those in Table 1 of the paper. Run from the repository folder:
+Event times are those of the experiment (human_analysis/utils/vehicle_events.py). Run from the repository folder:
     uv run python media/make_timeline.py
 Writes figures/vehicle_event_timeline.html (Plotly embedded) and .png.
 """
